@@ -4,6 +4,8 @@ import { RenderAnimationService } from '../../../main-services/graphics-services
 import { RobotAspiromanDataService } from '../../robot-data-services/robot-aspiroman-data-service/robot-aspiroman-data.service';
 import { Aspiroman } from '../../../../data-access/robot-data-access/robot.model';
 import { Direction } from '../../../../classes/utils/direction';
+import { gridToPixel } from '../../../../utils/graphic-utils';
+import { PixelPosition } from '../../../../classes/models/pixel-position';
 
 @Injectable({
   providedIn: 'root',
@@ -31,10 +33,6 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
     if (!playersTab) return this.ctx;
 
     playersTab.forEach(player => {
-
-      let x: number;
-      let y: number;
-
       // ✅ La position dérive TOUJOURS de la progression de déplacement.
       // Pour un joueur éliminé, playDeathAnimation l'a épinglée à 1
       // → interpolation = targetCoordinate = position actuelle, figée.
@@ -43,11 +41,11 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
 
       const progress: number = animationPlayerProgSignal();
 
-      const interpX = player.startCoordinate.x + (player.targetCoordinate.x - player.startCoordinate.x) * progress;
-      const interpY = player.startCoordinate.y + (player.targetCoordinate.y - player.startCoordinate.y) * progress;
+      const start: PixelPosition = gridToPixel(player.lastPosition, this.CELL_SIZE);
+      const target: PixelPosition = gridToPixel(player.position, this.CELL_SIZE);
 
-      x = interpX + (this.CELL_SIZE - player.robotWidth) / 2;
-      y = interpY + (this.CELL_SIZE - player.robotWidth) / 2;
+      const x = start.x + (target.x - start.x) * progress + (this.CELL_SIZE - player.robotWidth) / 2;
+      const y = start.y + (target.y - start.y) * progress + (this.CELL_SIZE - player.robotWidth) / 2;
 
       const robotImage: HTMLImageElement | undefined = this.getRobotCtxFrame(player);
       if (!robotImage) {

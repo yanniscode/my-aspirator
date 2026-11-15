@@ -22,7 +22,7 @@ export class RobotDataFactoryService implements OnDestroy {
   private endedSubscription$ = new Subject<void>();
 
   // Récupération du Signal pour le progress collectif (0 à 1) des bots
-  public animationBotsProgSignal: WritableSignal<number> = signal(-1);
+  public animationBotsProgSignal: WritableSignal<number> = signal(0);
   // Récupération de la Map de Signaux pour le progress individuel (0 à 1) des joueurs
 
   // TODO: revoir ici la signature + dans le store ?

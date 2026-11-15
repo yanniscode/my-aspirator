@@ -207,6 +207,7 @@ export class AnimationFactoryService {
         this.lastBotsStepTime = currentTime;
         this.botsProgress = 0;
         this.calculateAndUpdateBots();
+        this.robotDataFactoryService.animationBotsProgSignal.set(0);
       } else {
         this.botsProgress = deltaTime / this.BOTS_STEP_DURATION;
         this.robotDataFactoryService.animationBotsProgSignal.set(this.botsProgress);
@@ -353,6 +354,16 @@ export class AnimationFactoryService {
     const player = players.find(r => r.robotId === robotId);
     if (!player) return;
 
+    // 1. d'abord : l'état du step, avant tout dispatch
+    const isPlayerRunning = this._isPlayerRunningSignals.get(robotId);
+    if (!isPlayerRunning) return;
+    if (isPlayerRunning() === true) return;      // garde inchangée
+    isPlayerRunning.set(true);                   // le step est "en vol" dès maintenant
+
+    this._playerLastStepTimeSignals.get(robotId)?.set(performance.now());
+    // Réinitialise la progression du joueur à 0 pour ce nouveau step
+    this.robotDataFactoryService.animationPlayerProgSignals.get(robotId)?.set(0);
+
     // Mise à jour du modèle (déplacement + cellules visitées)
     this.actionServicesTab.forEach(actionService => {
       if (actionService.serviceName === "RobotActionAspiromanService") {
@@ -360,22 +371,6 @@ export class AnimationFactoryService {
         this.actionFactoryService.triggerRobotPlayerMove(robotId);
       }
     });
-
-    const isPlayerRunning = this._isPlayerRunningSignals.get(robotId);
-    if (!isPlayerRunning) return;
-    // Guard : un step joueur est déjà en cours, on ignore l'input
-    if (isPlayerRunning && isPlayerRunning() === true) return;
-    // sinon, on le passe en status "running"
-    isPlayerRunning.set(true);
-
-    const playerLastStepTimeSignals = this._playerLastStepTimeSignals.get(robotId);
-    if (playerLastStepTimeSignals) {
-      playerLastStepTimeSignals.set(performance.now());
-    }
-
-    // Réinitialise la progression du joueur à 0 pour ce nouveau step
-    const animationPlayerProg = this.robotDataFactoryService.animationPlayerProgSignals.get(robotId);
-    if (animationPlayerProg) animationPlayerProg.set(0);
 
     const animate = (currentTime: number) => {
       let deltaTime = -1;

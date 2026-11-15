@@ -4,6 +4,7 @@ import { AssetRobotService } from '../asset-robot-service/asset-robot.service';
 import { RenderAnimationService } from '../../../main-services/graphics-services/render-animation-service/render-animation.service';
 import { RobotAspiratorDataService } from '../../robot-data-services/robot-aspirator-data-service/robot-aspirator-data.service';
 import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
+import { gridToPixel } from '../../../../utils/graphic-utils';
 
 @Injectable({
   providedIn: 'root',
@@ -28,26 +29,41 @@ export class RobotAspiratorRenderAnimationService extends RenderAnimationService
 
     this.ctx = ctx;
 
-    const robots: RobotAspirator[] = this.robotStore.aspirators();
-    if (!robots) return this.ctx;
+    const bots: RobotAspirator[] = this.robotStore.aspirators();
+    if (!bots) return this.ctx;
 
-    robots.forEach(robot => {
+    bots.forEach(bot => {
 
       // trame d'animation du robot adaptée à sa direction (nord, sud, est, ouest)
-      let robotImage: HTMLImageElement | undefined = this.getRobotCtxFrame(robot);
+      let robotImage: HTMLImageElement | undefined = this.getRobotCtxFrame(bot);
       //  Guard clause — on ne dessine pas si l'image n'est pas chargée
       if (!robotImage) {
         console.warn('Image robot non chargée');
         return;
       }
 
-      // mise à jour des coordonnées du robot dans l'espace (en pixels), pour la vue
-      const pixelPosition: PixelPosition = this.robotAspiratorDataService.updateCurrentCoordinates(robot.robotId);
-      console.log("aspirator - pixelPosition = " + pixelPosition.x + " - " + pixelPosition.y);
-      // recentrage du robot dans la cellule
-      const x = pixelPosition.x + (this.CELL_SIZE - robot.robotWidth) / 2;
-      const y = pixelPosition.y + (this.CELL_SIZE - robot.robotWidth) / 2;
-      // console.log("pixelPosition = " + x + " - " + y);
+      // dans drawObject — plus aucune lecture de startCoordinate/targetCoordinate
+      const animationBotsProgSignal = this.robotAspiratorDataService.getBotsProg();
+      if (!animationBotsProgSignal) return;
+
+      const progress = animationBotsProgSignal();
+
+      let x: number;
+      let y: number;
+
+      if (bot.isRobotStarted) {
+        // ✅ en mouvement : interpolation lastPosition → position
+        const start: PixelPosition = gridToPixel(bot.lastPosition, this.CELL_SIZE);
+        const target: PixelPosition = gridToPixel(bot.position, this.CELL_SIZE);
+
+        x = start.x + (target.x - start.x) * progress + (this.CELL_SIZE - bot.robotWidth) / 2;
+        y = start.y + (target.y - start.y) * progress + (this.CELL_SIZE - bot.robotWidth) / 2;
+      } else {
+        // ✅ arrêté : position directe, aucune interpolation possible
+        const pos = gridToPixel(bot.position, this.CELL_SIZE);
+        x = pos.x + (this.CELL_SIZE - bot.robotWidth) / 2;
+        y = pos.y + (this.CELL_SIZE - bot.robotWidth) / 2;
+      }
 
       // save() AVANT toute modification — isole complètement chaque robot
       this.ctx.save();
@@ -56,10 +72,10 @@ export class RobotAspiratorRenderAnimationService extends RenderAnimationService
       this.ctx.drawImage(
         robotImage,
         x, y,
-        robot.robotWidth, robot.robotWidth
+        bot.robotWidth, bot.robotWidth
       );
 
-      this.drawRobotLabels(robot, x, y);
+      this.drawRobotLabels(bot, x, y);
 
       // restore() APRÈS tout le rendu du robot
       this.ctx.restore();

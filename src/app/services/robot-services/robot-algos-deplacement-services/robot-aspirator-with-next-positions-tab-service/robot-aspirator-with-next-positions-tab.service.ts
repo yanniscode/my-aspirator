@@ -7,7 +7,6 @@ import { AlgoCheminOptimalService } from "../../../main-services/algos-deplaceme
 import { CellStore } from "../../../../data-stores/maison.signal-store";
 import { RobotAspirator } from "../../../../data-access/robot-data-access/robot.model";
 import { Direction } from "../../../../classes/utils/direction";
-import { PixelPosition } from "../../../../classes/models/pixel-position";
 
 @Injectable() // Pas de providedIn: 'root' car on veut une instance du service par composant appelant RobotAspiratorComponent, pas un singleton
 export class RobotAspiratorWithNextPositionsTabService {
@@ -32,9 +31,6 @@ export class RobotAspiratorWithNextPositionsTabService {
       robotDirection: Direction.EAST,
       lastPosition: new GridPosition(),
       position: new GridPosition(),
-      startCoordinate: new PixelPosition(),
-      targetCoordinate: new PixelPosition(),
-
       isRobotStarted: false,
       robotWidth: 0,
       labelColor: "",

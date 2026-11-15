@@ -1,5 +1,4 @@
 import { GridPosition } from "../../classes/models/grid-position";
-import { PixelPosition } from "../../classes/models/pixel-position";
 import { Direction } from "../../classes/utils/direction";
 import { RobotStateItem } from "./robot.model";
 
@@ -18,11 +17,6 @@ export class RemoveRobots {
     constructor() { }
 }
 
-export class MoveRobotCoordinates {
-    static readonly type = '[Robots] Move Robot Coordinates';
-    constructor(public robotId: string, public newStartCoordinate: PixelPosition, public newTargetCoordinate: PixelPosition) { }
-}
-
 export class MoveRobot {
     static readonly type = '[Robots] Move Robot';
     constructor(
@@ -33,8 +27,6 @@ export class MoveRobot {
         public nextPosition: GridPosition,        // la nouvelle position prend sa valeur suivante
         public batterie: number,
         public consommationParMouvement: number,
-        public startCoordinate: PixelPosition,
-        public targetCoordinate: PixelPosition,
     ) { }
 }
 

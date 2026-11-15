@@ -1,4 +1,4 @@
-import { inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { RobotDataService as RobotDataService } from '../robot-data.service';
 import { GridPosition } from '../../../../classes/models/grid-position';
 import { LoggerService } from '../../../main-services/logger-service/logger.service';
@@ -6,6 +6,7 @@ import { MaisonDataNettoyageService } from '../../../maison-services/maison-data
 import { PixelPosition } from '../../../../classes/models/pixel-position';
 import { Observable } from 'rxjs';
 import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
+import { gridToPixel } from '../../../../utils/graphic-utils';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,11 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
   // TODO: individualiser le progress pour les bots aussi ?
   // Signal pour le progress (0 à 1) synchronisé des bots
   public readonly _animationBotsProgSignal: WritableSignal<number> = signal(0);
+  public getBotsProg(): Signal<number> | undefined {
+    return this._animationBotsProgSignal;
+  }
+
+  private readonly CELL_SIZE = 50;  // largeur d'une cellule de la maison
 
   constructor() {
     console.log("RobotAspiratorDataService - constructor");
@@ -62,64 +68,6 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
   public override createPlayersActionParams(): void { }
 
   /**
-   *
-   * @param name
-   * @returns
-   */
-  public override updateCurrentCoordinates(id: string): PixelPosition {
-    console.log("RobotDataService - updateCurrentCoordinates()");
-
-    const robot = this.robotStore.robotById(id);
-
-    // const robot: RobotAspirator | undefined = robotAspiratorSignal();
-    if (!robot) return new PixelPosition(-50, -50);
-
-    // calcul de la position actuelle en pixels du robot en fonction de son index dans le tableau représentant l'espace en 2D (la maison)
-    // (nécessaire sinon bug au retour à la base)
-    const x = this.calculatePixelCoordinates(robot.position).x;
-    const y = this.calculatePixelCoordinates(robot.position).y;
-    if (!robot.isRobotStarted) return new PixelPosition(x, y);
-
-    this.moveRobotCoordinates(id, robot.lastPosition, robot.position);
-
-    const startCoordinate = { ...robot.startCoordinate };
-    const targetCoordinate = { ...robot.targetCoordinate };
-
-    if (!robot.isRobotStarted) return new PixelPosition(startCoordinate.x, startCoordinate.y);
-
-    // Interpolation linéaire (calcul de valeurs intermédiaires) entre startCoordinate et targetCoordinate
-    const newXCoordinate = startCoordinate.x + (targetCoordinate.x - startCoordinate.x) * this._animationBotsProgSignal();
-    const newYCoordinate = startCoordinate.y + (targetCoordinate.y - startCoordinate.y) * this._animationBotsProgSignal();
-    console.log("startCoordinate.x = " + startCoordinate.x + " / targetCoordinate.x = " + targetCoordinate.x + " / progress = " + this._animationBotsProgSignal() + " / new Coordinate = " + newXCoordinate + " - " + newYCoordinate);
-
-    // Attention: inversion des coordonnées pour l'affichage: col = x, row = y
-    return new PixelPosition(newXCoordinate, newYCoordinate);
-  }
-
-  /**
-   *
-   * @param robotId
-   * @param position
-   * @param nextPosition
-   * @returns
-   */
-  public override moveRobotCoordinates(robotId: string, position: GridPosition, nextPosition: GridPosition): void {
-    console.log("RobotDataService - moveRobotCoordinates()");
-
-    const robot: RobotAspirator | undefined = this.robotStore.aspiratorById(robotId);
-    if (!robot) return;
-
-    const newStartCoordinate: PixelPosition = this.calculatePixelCoordinates(position);
-    const newTargetCoordinate: PixelPosition = this.calculatePixelCoordinates(nextPosition);
-
-    if (newStartCoordinate.x !== newTargetCoordinate.x || newStartCoordinate.y !== newTargetCoordinate.y) {
-
-      this.robotStore.moveRobotCoordinates(robotId, newStartCoordinate, newTargetCoordinate);
-    }
-    console.log(`### ${robotId}: tableau[${nextPosition.col},${nextPosition.row}] → pixels(${newTargetCoordinate.x}, ${newTargetCoordinate.y})`);
-  }
-
-  /**
    * Déplace manuellement un robot à une position pour le nettoyage
    */
   public override moveRobot(robotId: string, nextPosition: GridPosition): void {
@@ -129,14 +77,17 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     if (!robot) return;
 
     const robotDirection = this.getRobotDirectionByPosition(robot.position, nextPosition);
-    const lastPosition = { ...robot.position };
-    const position = { ...nextPosition };
     const batterie = robot.batterie;
-    const consommationParMouvement = robot.consommationParMouvement;
 
-    // targetCoordinate = la destination en pixels de la nouvelle séquence de déplacement du robot (nouveau step)
-    const startCoordinate: PixelPosition = { ...robot.targetCoordinate };
-    const targetCoordinate: PixelPosition = { ...robot.targetCoordinate };
+    const lastPosition: GridPosition = { ...robot.position };
+    let position: GridPosition;
+    if (batterie <= 0) {
+      position = { ...robot.position };
+    } else {
+      position = { ...nextPosition };
+    }
+
+    const consommationParMouvement = robot.consommationParMouvement;
 
     this.robotStore.moveRobot(
       robotId,
@@ -145,9 +96,7 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
       lastPosition,
       position,
       batterie,
-      consommationParMouvement,
-      startCoordinate,
-      targetCoordinate
+      consommationParMouvement
     );
 
     console.log(`### ${robotId}: tableau[${nextPosition.col},${nextPosition.row}]- batterie(${robot.batterie})`);
@@ -159,8 +108,8 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     const robot: RobotAspirator | undefined = this.robotStore.aspiratorById(robotId);
     if (!robot) return;
 
-    const newStartCoordinate: PixelPosition = this.calculatePixelCoordinates(position);
-    const newTargetCoordinate: PixelPosition = this.calculatePixelCoordinates(nextPosition);
+    const newStartCoordinate: PixelPosition = gridToPixel(position, this.CELL_SIZE);
+    const newTargetCoordinate: PixelPosition = gridToPixel(nextPosition, this.CELL_SIZE);
 
     if (newStartCoordinate.x !== newTargetCoordinate.x || newStartCoordinate.y !== newTargetCoordinate.y) {
 
@@ -169,11 +118,14 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
       const batterie = robot.batterie;
       const consommationParMouvement = robot.consommationParMouvement;
 
-      // targetCoordinate = la destination en pixels de la nouvelle séquence de déplacement du robot (nouveau step)
-      const startCoordinate: PixelPosition = { ...robot.targetCoordinate };
-      const targetCoordinate: PixelPosition = { ...robot.targetCoordinate };
-
-      this.robotStore.moveRobot(robotId, true, robotDirection, position, nextPosition, batterie, consommationParMouvement, startCoordinate, targetCoordinate);
+      this.robotStore.moveRobot(
+        robotId,
+        true,
+        robotDirection,
+        position,
+        nextPosition,
+        batterie, consommationParMouvement,
+      );
 
       console.log(`### ${robotId}: tableau [${nextPosition.col},${nextPosition.row}] → pixels (${newTargetCoordinate.x}, ${newTargetCoordinate.y}) - batterie (${robot.batterie})`);
     } else {

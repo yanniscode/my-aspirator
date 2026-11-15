@@ -1,7 +1,7 @@
 import { signalStore, withComputed, withMethods } from "@ngrx/signals";
 import { withActions, withSelectors } from "../../shared/ngxs.utils";
 import { RobotSelectors } from "../data-access/robot-data-access/robot.selector";
-import { AddRobots, InitRobotsList, RemoveRobots, MoveRobotCoordinates, MoveRobot, StopRobot, CheckBotVsPlayersCollisions, CheckPlayerCollisions } from "../data-access/robot-data-access/robot.actions";
+import { AddRobots, InitRobotsList, RemoveRobots, MoveRobot, StopRobot, CheckBotVsPlayersCollisions, CheckPlayerCollisions } from "../data-access/robot-data-access/robot.actions";
 import { computed } from "@angular/core";
 import { Aspiroman, RobotAspirator, RobotStateItem } from "../data-access/robot-data-access/robot.model";
 
@@ -14,7 +14,6 @@ export const RobotStore = signalStore(
         initRobotsList: InitRobotsList,
         addRobots: AddRobots,
         removeRobots: RemoveRobots,
-        moveRobotCoordinates: MoveRobotCoordinates,
         moveRobot: MoveRobot,
         stopRobot: StopRobot,
         dispatchCheckBotVsPlayersCollisions: CheckBotVsPlayersCollisions,

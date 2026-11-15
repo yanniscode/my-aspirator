@@ -66,18 +66,6 @@ export abstract class RobotDataService<T extends Robot = Robot> {
   public abstract createPlayersActionParams(): void;
 
   // MÉTHODES D'ACTION SUR LE ROBOT:
-
-  /**
-   *
-   * @param name
-   */
-  public abstract updateCurrentCoordinates(name: string, progress: number): PixelPosition;
-
-  /**
-  * Déplace manuellement un robot à une position pour le nettoyage
-  */
-  public abstract moveRobotCoordinates(robotId: string, position: GridPosition, nextPosition: GridPosition): void;
-
   /**
    * Orientation dans l'espace 2D (cardinalité)
    *
@@ -119,22 +107,6 @@ export abstract class RobotDataService<T extends Robot = Robot> {
  * @param nextPosition
  */
   public abstract moveRobot(robotId: string, position: GridPosition, nextPosition: GridPosition): void;
-
-
-  /**
-   * Conversion de l'index dans le tableau (GridPosition) en Coordonnée en Pixels (PixelPosition) pour l'affichage CSS
-   *
-   * @param grid
-   * @returns
-   */
-  protected calculatePixelCoordinates(grid: GridPosition): PixelPosition {
-    // console.log("RobotDataService - calculatePixelCoordinates()");
-
-    return new PixelPosition(
-      grid.col * this.PIXELS_PER_STEP,  // col → x (left)
-      grid.row * this.PIXELS_PER_STEP   // row → y (top)
-    );
-  }
 
   /**
    * Arrêt d'un robot à une position

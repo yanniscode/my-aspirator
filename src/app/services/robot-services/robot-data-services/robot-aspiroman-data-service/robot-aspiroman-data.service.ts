@@ -4,7 +4,6 @@ import { GridPosition } from '../../../../classes/models/grid-position';
 import { LoggerService } from '../../../main-services/logger-service/logger.service';
 import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 import { Direction } from '../../../../classes/utils/direction';
-import { PixelPosition } from '../../../../classes/models/pixel-position';
 import { Observable } from 'rxjs';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
 import { Aspiroman, isAspiroman } from '../../../../data-access/robot-data-access/robot.model';
@@ -115,66 +114,6 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
     this.robotStore.addRobots(aspiromanTab);
   }
 
-  /**
-   * renvoie la position suivante (en pixels) du robot (pour le rendu en temps réel)
-   *
-   * @param name
-   * @param progress
-   * @returns
-   */
-  public override updateCurrentCoordinates(name: string, progress: number): PixelPosition {
-    console.log("RobotAspiromanDataService - updateCurrentCoordinates()");
-
-    const robot: Aspiroman | undefined = this.robotStore.playerById(name);
-    if (!robot) return new PixelPosition(-50, -50);
-
-    // calcul de la nouvelle position en pixels du robot en fonction de son index (numéro de case dans le tableau représentant l'espace en 2D - la maison)
-    const x = this.calculatePixelCoordinates(robot.position).x;
-    const y = this.calculatePixelCoordinates(robot.position).y;
-
-    if (!robot.isRobotStarted) return new PixelPosition(x, y);
-
-    let newXCoordinate;
-    let newYCoordinate;
-
-    const startCoordinate = { ...robot.startCoordinate };
-    const targetCoordinate = { ...robot.targetCoordinate };
-
-    this.moveRobotCoordinates(name, robot.position, robot.position);
-
-    // Interpolation linéaire (calcul de valeurs intermédiaires) entre startCoordinate et targetCoordinate
-    newXCoordinate = startCoordinate.x + (targetCoordinate.x - startCoordinate.x) * progress;
-    newYCoordinate = startCoordinate.y + (targetCoordinate.y - startCoordinate.y) * progress;
-    console.log("new Coordinate = " + newXCoordinate + " - " + newYCoordinate);
-
-    // Attention: inversion nécessaire des coordonnées pour l'affichage: col = x, row = y
-    return new PixelPosition(newXCoordinate, newYCoordinate);
-  }
-
-  /**
-   * Mise à jour de données du signal d'un robot : coordonnées (en pixels) de sa position cible (pas forcément le pixel suivant)
-   *
-   * @param robotId
-   * @param position
-   * @param nextPosition
-   * @returns
-   */
-  public override moveRobotCoordinates(robotId: string, position: GridPosition, nextPosition: GridPosition): void {
-    console.log("RobotDataService - moveRobotCoordinates()");
-
-    const robot: Aspiroman | undefined = this.robotStore.playerById(robotId);
-    if (!robot) return;
-
-    const newStartCoordinate: PixelPosition = this.calculatePixelCoordinates(position);
-    const newTargetCoordinate: PixelPosition = this.calculatePixelCoordinates(nextPosition);
-
-    if (newStartCoordinate.x !== newTargetCoordinate.x || newStartCoordinate.y !== newTargetCoordinate.y) {
-
-      this.robotStore.moveRobotCoordinates(robotId, newStartCoordinate, newTargetCoordinate);
-    }
-    console.log(`### ${robotId}: tableau[${nextPosition.col},${nextPosition.row}] → pixels(${newTargetCoordinate.x}, ${newTargetCoordinate.y})`);
-  }
-
   protected getRobotDirectionByDirection(mouvement: string): string {
     // dx: 0, dy: -1  // Nord
     if (mouvement === "ArrowUp") {
@@ -223,26 +162,10 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
       robotDirection = this.getRobotDirectionByDirection(mouvement);
     }
 
-    const isFirstMove =
-      robot.targetCoordinate.x === 0 && robot.targetCoordinate.y === 0;
-
     const consommationParMouvement = robot.consommationParMouvement;
-
-    const startX = isFirstMove
-      ? robot.position.col * this.CELL_SIZE
-      : robot.targetCoordinate.x;
-    const startY = isFirstMove
-      ? robot.position.row * this.CELL_SIZE
-      : robot.targetCoordinate.y;
-    const startCoordinate: PixelPosition = { x: startX, y: startY };
 
     const lastPosition: GridPosition = { ...robot.position };
     const position: GridPosition = { ...nextPosition };
-
-    // targetCoordinate = la destination en pixels de la nouvelle séquence de déplacement du robot (nouveau step)
-    const targetX = nextPosition.col * this.CELL_SIZE;
-    const targetY = nextPosition.row * this.CELL_SIZE;
-    const targetCoordinate: PixelPosition = { x: targetX, y: targetY };
 
     this.robotStore.moveRobot(
       robotId,
@@ -252,12 +175,9 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
       position,
       batterie,
       consommationParMouvement,
-      startCoordinate,
-      targetCoordinate
     );
 
     console.log(`### ${robotId}: moveRobot nextPosition[${nextPosition.col},${nextPosition.row}] - batterie(${robot.batterie})`);
-
     this.playerMoveDirectionSignals.set(robot.robotId, signal(""));
   }
 

@@ -12,9 +12,6 @@ export interface Robot {
     robotDirection: Direction;
     lastPosition: GridPosition;
     position: GridPosition;
-    startCoordinate: PixelPosition;
-    targetCoordinate: PixelPosition;
-
     isRobotStarted: boolean;
     robotWidth: number;
     labelColor: string;
@@ -49,4 +46,3 @@ export function isAspiroman(robot: RobotStateItem): robot is Aspiroman {
 export function isRobotAspirator(robot: RobotStateItem): robot is RobotAspirator {
     return robot.robotType === 'aspirator';
 }
-

@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Action, State, StateContext } from "@ngxs/store";
 import { isAspiroman, isRobotAspirator, RobotsStateModel, RobotStateItem } from "./robot.model";
-import { AddRobots, CheckBotVsPlayersCollisions, CheckPlayerCollisions, InitRobotsList, MoveRobot, MoveRobotCoordinates, RemoveRobots, StopRobot } from "./robot.actions";
+import { AddRobots, CheckBotVsPlayersCollisions, CheckPlayerCollisions, InitRobotsList, MoveRobot, RemoveRobots, StopRobot } from "./robot.actions";
 
 @State<RobotsStateModel>({
     name: 'robots', // Nom du slice dans le store
@@ -49,25 +49,6 @@ export class RobotState {
         ctx.patchState({ robots: [] });
     }
 
-    @Action(MoveRobotCoordinates)
-    moveRobotCoordinates(ctx: StateContext<RobotsStateModel>, action: MoveRobotCoordinates) {
-        console.log("State - moveRobotCoordinates");
-        const state: RobotsStateModel = ctx.getState();
-
-        const robots: RobotStateItem[] = state.robots.map(robot =>
-            robot.robotId === action.robotId ? {
-                ...robot,
-                startCoordinate: { ...action.newStartCoordinate },
-                targetCoordinate: { ...action.newTargetCoordinate },
-            } : robot
-        );
-
-        ctx.setState({
-            ...state,
-            robots: robots, // Immutabilité
-        });
-    }
-
     @Action(MoveRobot)
     moveRobot(ctx: StateContext<RobotsStateModel>, action: MoveRobot) {
         console.log("State - moveRobot");
@@ -84,10 +65,8 @@ export class RobotState {
             const updates = {
                 isRobotStarted: true,
                 robotDirection: action.robotDirection,
-                lastPosition: { ...action.lastPosition },   // la précédente position est modifiée avec l'actuelle
+                lastPosition: { ...action.lastPosition },
                 position: { ...action.nextPosition },       // la nouvelle position prend sa valeur suivante
-                startCoordinate: { ...action.startCoordinate },
-                targetCoordinate: { ...action.targetCoordinate },
                 batterie: action.batterie - action.consommationParMouvement,
             };
 
@@ -124,6 +103,7 @@ export class RobotState {
             robot.robotId === action.robotId ? {
                 ...robot,
                 isRobotStarted: false,
+                lastPosition: { ...robot.position }
             } : robot
         );
 
