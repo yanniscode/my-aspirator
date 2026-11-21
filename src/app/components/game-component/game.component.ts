@@ -186,7 +186,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
     const binding = GameComponent.PLAYER_KEYS[event.code];
     if (!binding) return;
 
-    // ✅ Garde centralisée : joueur éliminé → input ignoré
+    // Garde centralisée : joueur éliminé → input ignoré
     const robot = this.robotStore.playerById(binding.playerId);
     if (!robot) return;
 

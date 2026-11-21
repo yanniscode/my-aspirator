@@ -70,7 +70,7 @@ export class AnimationFactoryService {
   private readonly _playerAnimationFrameId: Map<string, WritableSignal<number | undefined>> = new Map<string, WritableSignal<number | undefined>>();
 
   // ── champs du service ──────────────────────────────────────
-  private readonly deathAnimatedIds = new Set<string>();   // ✅ one-shot par élimination
+  private readonly deathAnimatedIds = new Set<string>();   // one-shot par élimination
 
   // dans le constructeur du service (injectable)
   constructor() {
@@ -284,7 +284,7 @@ export class AnimationFactoryService {
         const progress = Math.min(1, elapsed / this.DEATH_ANIM_DURATION);
         deathProg.set(progress);
 
-        // ✅ Si la boucle maîtresse est inactive, cette boucle est le SEUL dessinateur
+        // Si la boucle maîtresse est inactive, cette boucle est le SEUL dessinateur
         if (!this.areBotsRunning) {
           this.renderAnimation(this.ctx);
         }
@@ -292,7 +292,7 @@ export class AnimationFactoryService {
       lastTime = currentTime;
 
       if (elapsed < this.DEATH_ANIM_DURATION) {
-        requestAnimationFrame(animateDeath);   // ✅ la boucle continue même en pause
+        requestAnimationFrame(animateDeath);   // la boucle continue même en pause
       }
     };
     requestAnimationFrame(animateDeath);
@@ -316,9 +316,9 @@ export class AnimationFactoryService {
         elapsed += currentTime - lastTime;
 
         const progress = Math.min(1, elapsed / this.RESURRECTION_ANIM_DURATION);
-        deathProg.set(1 - progress);   // ✅ 1 → 0, la mort à rebours
+        deathProg.set(1 - progress);   // 1 → 0, la mort à rebours
 
-        // ✅ Si la boucle maîtresse est inactive, cette boucle est le SEUL dessinateur
+        // Si la boucle maîtresse est inactive, cette boucle est le SEUL dessinateur
         if (!this.areBotsRunning) {
           this.renderAnimation(this.ctx);
         }

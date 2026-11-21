@@ -117,7 +117,7 @@ export class RobotState {
     checkBotVsPlayersCollisions(ctx: StateContext<RobotsStateModel>, action: CheckBotVsPlayersCollisions) {
         const state = ctx.getState();
 
-        // ✅ comparaison, pas assignation
+        // comparaison, pas assignation
         const movedRobot = state.robots.find(r => r.robotId === action.movedRobotId);
         if (!movedRobot) return;
 
@@ -136,7 +136,7 @@ export class RobotState {
             return;
         }
 
-        // ✅ Cas 2 : un JOUEUR vient de bouger sur un bot → même sanction
+        // Cas 2 : un joueur vient de bouger sur un bot → même sanction
         if (isAspiroman(movedRobot) && !movedRobot.isEliminated) {
             const crusher = state.robots.find(r =>
                 isRobotAspirator(r) && samePositionAsMoved(r)

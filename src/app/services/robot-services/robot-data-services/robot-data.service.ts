@@ -1,23 +1,26 @@
 import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
-import { PixelPosition } from '../../../classes/models/pixel-position';
 import { GridPosition } from '../../../classes/models/grid-position';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Direction } from '../../../classes/utils/direction';
-import { Robot, RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
+import { RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
 import { CellStore } from '../../../data-stores/maison.signal-store';
+import { RawRenderFields } from '../../../data-access/raw-robot.model';
+import { RobotRenderConfigService } from '../robot-graphics-services/robot-render-config-service';
 
 @Injectable({
   providedIn: 'root',
 })
-export abstract class RobotDataService<T extends Robot = Robot> {
+export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem> {
 
   public serviceName = "";
 
   protected httpClient = inject(HttpClient);
   protected robotStore = inject(RobotStore);
   protected cellStore = inject(CellStore);
+  private robotRenderConfigService = inject(RobotRenderConfigService);
+
 
   protected url = "http://localhost:4200";
   protected mockRobotDatasPath = this.url + "";
@@ -43,7 +46,13 @@ export abstract class RobotDataService<T extends Robot = Robot> {
    *
    * @param robotAspiratorModelTab
    */
-  public abstract setRobotSignalsList(robotAspiratorModelTab: T[]): void;
+  public setRobotSignalsList(rawTab: (T & RawRenderFields)[]): void {
+    const gameModels: T[] = rawTab.map(
+      ({ robotWidth, labelColor, ...gameFields }) => gameFields as T & RawRenderFields
+    );
+    this.robotStore.addRobots(gameModels as RobotStateItem[]);
+    this.robotRenderConfigService.setConfigs(rawTab);
+  }
 
   /**
    * Renvoie les données mockées (fake database)

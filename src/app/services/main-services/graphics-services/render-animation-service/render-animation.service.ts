@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { AbstractModel } from '../../../../classes/models/abstract-model';
 import { RobotStateItem } from '../../../../data-access/robot-data-access/robot.model';
 import { RobotStore } from '../../../../data-stores/robot.signal-store';
+import { RobotRenderConfigService } from '../../../robot-services/robot-graphics-services/robot-render-config-service';
+import { RobotRenderConfig } from '../../../robot-services/robot-graphics-services/robot-render-config.model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +11,8 @@ import { RobotStore } from '../../../../data-stores/robot.signal-store';
 export abstract class RenderAnimationService<T extends AbstractModel = AbstractModel> {
 
   protected robotStore = inject(RobotStore);
+  protected robotRenderConfigService = inject(RobotRenderConfigService);
+
   /**
    * Méthode générique de dessin d'objet sur le Canvas (ex: Maison, Robot...)
    *
@@ -32,5 +36,5 @@ export abstract class RenderAnimationService<T extends AbstractModel = AbstractM
    * @param y
    * @returns
    */
-  protected abstract drawRobotLabels(robot: RobotStateItem, x: number, y: number): void;
+  protected abstract drawRobotLabels(robot: RobotStateItem, x: number, y: number, cfg: RobotRenderConfig): void;
 }

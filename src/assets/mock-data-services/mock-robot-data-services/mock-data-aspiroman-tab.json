@@ -22,7 +22,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#B71C1C",
         "basePosition": {
             "row": 3,
             "col": 3
@@ -56,7 +56,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#6A1B9A",
         "basePosition": {
             "row": 5,
             "col": 6

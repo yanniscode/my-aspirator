@@ -32,8 +32,6 @@ export class RobotAspiratorWithNextPositionsTabService {
       lastPosition: new GridPosition(),
       position: new GridPosition(),
       isRobotStarted: false,
-      robotWidth: 0,
-      labelColor: "",
 
       // Position de la base de charge du robot
       basePosition: new GridPosition(),

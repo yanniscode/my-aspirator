@@ -22,7 +22,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#424242",
         "basePosition": {
             "row": 0,
             "col": 0
@@ -54,7 +54,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#424242",
         "basePosition": {
             "row": 0,
             "col": 9
@@ -86,7 +86,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#424242",
         "basePosition": {
             "row": 7,
             "col": 9
@@ -118,7 +118,7 @@
         },
         "isRobotStarted": false,
         "robotWidth": 42,
-        "labelColor": "",
+        "labelColor": "#424242",
         "basePosition": {
             "row": 7,
             "col": 0

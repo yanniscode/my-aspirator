@@ -3,8 +3,9 @@ import { RobotAspiratorDataService } from '../robot-data-services/robot-aspirato
 import { RobotDataService } from '../robot-data-services/robot-data.service';
 import { RobotAspiromanDataService } from '../robot-data-services/robot-aspiroman-data-service/robot-aspiroman-data.service';
 import { forkJoin, map, Observable, Subject, takeUntil, tap } from 'rxjs';
-import { Robot } from '../../../data-access/robot-data-access/robot.model';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
+import { RawRenderFields } from '../../../data-access/raw-robot.model';
+import { RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
@@ -69,8 +70,8 @@ export class RobotDataFactoryService implements OnDestroy {
   public createRobotsParams(): Observable<void> {
     console.log("RobotDataFactoryService - createRobotsParams()");
 
-    // initialisation des paramètres des robots
-    const requests$: Observable<Robot[]>[] = this.robotDataServicesTab.map(robotDataService =>
+    // initialisation des paramètres des robots (doivent être de type any)
+    const requests$: Observable<any[]>[] = this.robotDataServicesTab.map(robotDataService =>
 
       robotDataService.getJsonData().pipe(
         tap(data => {
@@ -78,10 +79,10 @@ export class RobotDataFactoryService implements OnDestroy {
           console.log(data);
           if (!data) return;
 
-          let robotModelsTab: Robot[] = [...data];
+          const rawTab = data as (RobotStateItem & RawRenderFields)[];
 
-          robotDataService.setRobotSignalsList(robotModelsTab);
-          robotDataService.setRobotAspiratorBases(robotModelsTab);
+          robotDataService.setRobotSignalsList(rawTab);
+          robotDataService.setRobotAspiratorBases(rawTab);
 
           robotDataService.createPlayersActionParams();
         })
@@ -119,7 +120,7 @@ export class RobotDataFactoryService implements OnDestroy {
 
     this.robotStore.players().forEach(player => {
       if (!player) return;
-      // ✅ CRÉATION si absent, puis mise à jour
+      // Création si absent, puis mise à jour
       if (!this.animationPlayerProgSignals.has(player.robotId)) {
         this.animationPlayerProgSignals.set(player.robotId, signal(0));
       }

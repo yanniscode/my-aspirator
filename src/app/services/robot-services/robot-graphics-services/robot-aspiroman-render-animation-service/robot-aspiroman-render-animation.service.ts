@@ -6,6 +6,7 @@ import { Aspiroman } from '../../../../data-access/robot-data-access/robot.model
 import { Direction } from '../../../../classes/utils/direction';
 import { gridToPixel } from '../../../../utils/graphic-utils';
 import { PixelPosition } from '../../../../classes/models/pixel-position';
+import { RobotRenderConfig } from '../robot-render-config.model';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +34,10 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
     if (!playersTab) return this.ctx;
 
     playersTab.forEach(player => {
-      // ✅ La position dérive TOUJOURS de la progression de déplacement.
+      // la taille du sprite vient de la config de rendu, pas du modèle
+      const cfg = this.robotRenderConfigService.getConfig(player.robotId);
+
+      // La position dérive toujours de la progression de déplacement.
       // Pour un joueur éliminé, playDeathAnimation l'a épinglée à 1
       // → interpolation = targetCoordinate = position actuelle, figée.
       const animationPlayerProgSignal = this.robotAspiromanDataService.getPlayerProg(player.robotId);
@@ -44,8 +48,8 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
       const start: PixelPosition = gridToPixel(player.lastPosition, this.CELL_SIZE);
       const target: PixelPosition = gridToPixel(player.position, this.CELL_SIZE);
 
-      const x = start.x + (target.x - start.x) * progress + (this.CELL_SIZE - player.robotWidth) / 2;
-      const y = start.y + (target.y - start.y) * progress + (this.CELL_SIZE - player.robotWidth) / 2;
+      const x = start.x + (target.x - start.x) * progress + (this.CELL_SIZE - cfg.spriteWidth) / 2;
+      const y = start.y + (target.y - start.y) * progress + (this.CELL_SIZE - cfg.spriteWidth) / 2;
 
       const robotImage: HTMLImageElement | undefined = this.getRobotCtxFrame(player);
       if (!robotImage) {
@@ -56,8 +60,8 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
 
       this.ctx.save();
 
-      this.ctx.drawImage(robotImage, x, y, player.robotWidth, player.robotWidth);
-      this.drawRobotLabels(player, x, y);
+      this.ctx.drawImage(robotImage, x, y, cfg.spriteWidth, cfg.spriteWidth);
+      this.drawRobotLabels(player, x, y, cfg);
 
       this.ctx.restore();
 
@@ -75,7 +79,7 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
   protected override getRobotCtxFrame(robot: Aspiroman): HTMLImageElement | undefined {
     if (robot.robotType !== "player") return;
 
-    // ✅ Une seule source : deathProg (0 = vivant, 1 = mort)
+    // Une seule source : deathProg (0 = vivant, 1 = mort)
     const deathProg = this.robotAspiromanDataService.getDeadPlayerProg(robot.robotId);
     const deathProgress = deathProg?.() ?? 0;
 
@@ -139,28 +143,28 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
    * @param y
    * @returns
    */
-  protected override drawRobotLabels(robot: Aspiroman, x: number, y: number): void {
+  protected override drawRobotLabels(robot: Aspiroman, x: number, y: number, cfg: RobotRenderConfig): void {
     // console.log("RobotAspiromanRenderAnimationService - drawRobotLabels()");
 
     const LABEL_HEIGHT = 28;  // hauteur totale des deux labels (12 + 16)
 
     // Détecte si les labels dépassent du canvas en bas
-    const isNearBottom = (y + robot.robotWidth + LABEL_HEIGHT) > this.HEIGHT;
+    const isNearBottom = (y + cfg.spriteWidth + LABEL_HEIGHT) > this.HEIGHT;
 
     // Bascule les labels au dessus du robot si trop près du bord
     const labelBaseY = isNearBottom
       ? y - 4                      // au dessus du robot
-      : y + robot.robotWidth + 12;   // en dessous du robot
+      : y + cfg.spriteWidth + 12;   // en dessous du robot
 
     const batterieOffsetY = isNearBottom ? -14 : 12;  // écart entre les deux labels
 
     // Label nom
     this.ctx.font = 'bold 8px Arial';
-    this.ctx.fillStyle = robot.labelColor;
+    this.ctx.fillStyle = cfg.labelColor;
     this.ctx.textAlign = 'center';
     this.ctx.fillText(
       robot.robotId ?? '-1',
-      x + robot.robotWidth / 2,
+      x + cfg.spriteWidth / 2,
       labelBaseY
     );
 
@@ -173,7 +177,7 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
     this.ctx.fillStyle = this.assetRobotService.getRobotBatterieColor(robotAspirator.batterie);
     this.ctx.fillText(
       `${robotAspirator.batterie ?? -1}%`,
-      x + robot.robotWidth / 2,
+      x + cfg.spriteWidth / 2,
       labelBaseY + batterieOffsetY
     );
   }

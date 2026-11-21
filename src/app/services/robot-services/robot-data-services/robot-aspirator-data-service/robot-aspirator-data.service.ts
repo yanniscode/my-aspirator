@@ -50,20 +50,9 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     });
   }
 
-  robots: RobotAspirator[] = [];
-
-  /**
-   *  Init : dispatche simplement l'action
-   */
-  public override setRobotSignalsList(robotAspiratorTab: RobotAspirator[]): void {
-    console.log("RobotAspiratorDataService - setRobotSignalsList()");
-
-    this.robotStore.addRobots(robotAspiratorTab);
-  }
-
   /**
    * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
-   * (abstract car pas implémentée pour les bots)
+   * Bean nécessaire à la Factory appelante
    */
   public override createPlayersActionParams(): void { }
 

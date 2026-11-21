@@ -1,5 +1,4 @@
 import { GridPosition } from "../../classes/models/grid-position";
-import { PixelPosition } from "../../classes/models/pixel-position";
 import { Direction } from "../../classes/utils/direction";
 
 // robot.model.ts
@@ -13,8 +12,6 @@ export interface Robot {
     lastPosition: GridPosition;
     position: GridPosition;
     isRobotStarted: boolean;
-    robotWidth: number;
-    labelColor: string;
     basePosition: GridPosition;
     batterie: number;
     consommationParMouvement: number;
