@@ -90,7 +90,7 @@ export abstract class AssetService<T extends AbstractModel = AbstractModel> {
    *
    * @param type
    */
-  public abstract getImageForCell(type: string): HTMLImageElement | undefined;
+  public abstract getImageForCell(type: string, visited: boolean): HTMLImageElement | undefined;
 
   // TODO: supprimer ??
   // /**

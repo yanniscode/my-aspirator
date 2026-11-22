@@ -58,7 +58,7 @@ export abstract class MaisonRenderAnimationService extends RenderAnimationServic
         const offsetX = (this.CELL_SIZE - innerSize) / 2;
         const offsetY = (this.CELL_SIZE - innerSize) / 2;
 
-        const img: HTMLImageElement | undefined = this.assetMaisonService.getImageForCell(cell.cellType);
+        const img: HTMLImageElement | undefined = this.assetMaisonService.getImageForCell(cell.cellType, cell.visited);
         if (img) {
           this.ctx.drawImage(
             img,

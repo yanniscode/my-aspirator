@@ -24,14 +24,18 @@ export class AssetMaisonService extends AssetService<CellsStateModel> {
    * @param type
    * @returns
    */
-  public override getImageForCell(type: string): HTMLImageElement | undefined {
+  public override getImageForCell(type: string, visited: boolean): HTMLImageElement | undefined {
     // console.log("AssetMaisonService - getImageForCell()");
 
+    // la condition "visited" vient du store 
+    if (type === 'floor' && visited) {
+      return this.getImage('visitee');
+    }
+
     switch (type) {
-      case 'O': return this.getImage('nonVisitee');
-      case 'X': return this.getImage('mur');
-      case 'B': return this.getImage('base');
-      case '_': return this.getImage('visitee');
+      case 'floor': return this.getImage('nonVisitee');
+      case 'wall': return this.getImage('mur');
+      case 'base': return this.getImage('base');
       default: return undefined;
     }
   }

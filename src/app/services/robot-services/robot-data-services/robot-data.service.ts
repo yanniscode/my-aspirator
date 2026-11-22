@@ -25,8 +25,6 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   protected url = "http://localhost:4200";
   protected mockRobotDatasPath = this.url + "";
 
-  private PIXELS_PER_STEP: number = 0; // Pixels à parcourir dans un intervale donné
-
   /**
   * Map en lecture seule pour stocker les signaux computed de chaque robot à afficher
   */
@@ -38,7 +36,6 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
 
   constructor() {
     // constructor(protected http: HttpClient) {
-    this.PIXELS_PER_STEP = 50;
   }
 
   /**
@@ -48,7 +45,7 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
    */
   public setRobotSignalsList(rawTab: (T & RawRenderFields)[]): void {
     const gameModels: T[] = rawTab.map(
-      ({ robotWidth, labelColor, ...gameFields }) => gameFields as T & RawRenderFields
+      ({ render, ...gameFields }) => gameFields as T & RawRenderFields
     );
     this.robotStore.addRobots(gameModels as RobotStateItem[]);
     this.robotRenderConfigService.setConfigs(rawTab);

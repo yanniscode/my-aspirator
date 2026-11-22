@@ -7,8 +7,7 @@ import { tap } from 'rxjs';
 import { GridPosition } from '../classes/models/grid-position';
 import { CellElement, newDefaultCell } from '../data-access/maison-data-access/maison.model';
 import { CellSelectors } from '../data-access/maison-data-access/maison.selector';
-import { InitMaison, AddCell, UpdateCellByItsPosition, UpdateCellType, UpdateCellVisited, UpdateCellReserved } from '../data-access/maison-data-access/maison.actions';
-import { PixelPosition } from '../classes/models/pixel-position';
+import { InitMaison, AddCell, UpdateCellByItsPosition, UpdateCellType, UpdateCellVisited } from '../data-access/maison-data-access/maison.actions';
 
 export const CellStore = signalStore(
     { providedIn: 'root' },
@@ -20,7 +19,6 @@ export const CellStore = signalStore(
         floorItems: CellSelectors.floorItems ?? [],
         unVisitedCells: CellSelectors.unVisitedItems ?? [],
         visitedCells: CellSelectors.visitedItems ?? [],
-        reservedCells: CellSelectors.reservedItems ?? [],
     }),
     withMethods((store) => ({
         cellAtPosition(position: GridPosition): CellElement | undefined {
@@ -37,14 +35,12 @@ export const CellStore = signalStore(
         updateCellByItsPosition: UpdateCellByItsPosition,
         updateCellType: UpdateCellType,
         updateCellVisited: UpdateCellVisited,
-        updateCellReserved: UpdateCellReserved,
     }),
     withComputed((store) => ({
         cellsCount: computed(() => store.cells().length),
         floorCellsCount: computed(() => store.floorItems().length),
         unVisitedCellsCount: computed(() => store.unVisitedCells().length),
         visitedCellsCount: computed(() => store.visitedCells().length),
-        reservedCellsCount: computed(() => store.reservedCells().length),
         // Grille 2D : grid [row][col]
         maisonGrid: computed(() => {
             const cells = store.cells();
@@ -64,7 +60,7 @@ export const CellStore = signalStore(
                     (_, col) => newDefaultCell(
                         row,
                         col,
-                        obstacleKeys.has(`${row},${col}`) ? 'X' : 'O'
+                        obstacleKeys.has(`${row},${col}`) ? 'wall' : 'floor'
                     )
                 )
             );
@@ -87,7 +83,7 @@ export const CellStore = signalStore(
     })),
     withHooks({
         onInit(
-            { cellsCount, visitedCellsCount, reservedCellsCount },
+            { cellsCount, visitedCellsCount },
             actions$ = inject(Actions),
             destroyRef = inject(DestroyRef),
         ): void {
@@ -109,18 +105,6 @@ export const CellStore = signalStore(
                     tap({
                         next: () => {
                             console.log(`Cell Visited! Total visited count: ${visitedCellsCount()}`);
-                        },
-                    }),
-                    takeUntilDestroyed(destroyRef)
-                )
-                .subscribe();
-
-            actions$
-                .pipe(
-                    ofActionSuccessful(UpdateCellReserved),
-                    tap({
-                        next: () => {
-                            console.log(`Cell Reserved! Total reserved count: ${reservedCellsCount()}`);
                         },
                     }),
                     takeUntilDestroyed(destroyRef)

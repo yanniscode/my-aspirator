@@ -59,41 +59,9 @@ export class MaisonDataNettoyageService extends MaisonDataService<MaisonConfig> 
     })
     if (!cellAtTarget()) return;
 
-    this.cellStore.updateCellType(cellAtTarget()!.cellId, "B");
-    this.cellStore.updateCellReserved(cellAtTarget()!.cellId, true);
+    this.cellStore.updateCellType(cellAtTarget()!.cellId, 'base');
     this.cellStore.updateCellVisited(cellAtTarget()!.cellId, true, robotId);
     this.cellStore.updateCellByItsPosition(cellAtTarget()!.cellId, robotBasePosition);
-  }
-
-  /**
-   * Permet de mettre à jour une case comme étant réservée ou non (utile si plusieurs robots)
-   *
-   * @param nextPosition
-   * @param reservedStatus
-   * @returns
-   */
-  public updateReservedCell(nextPosition: GridPosition, reservedStatus: boolean): void {
-    console.log("MaisonDataNettoyageService - updateReservedCell()");
-
-    const maisonModel = this.cellStore.maisonGrid();
-    if (!maisonModel) return;
-
-    // Récupération de la cellule de la maison à partir du store NGXS:
-    const reservedPosition: CellElement | undefined = this.cellStore.cellAtPosition(nextPosition);
-    if (!reservedPosition) return;
-
-    // Ici, l'update du  signal est automatique car on a une copie par référence
-
-    // On ne veut pas que le status de la base soit modifiée
-    if (reservedPosition.cellType !== 'B') {
-      // On passe la case au status réservé ou non
-      reservedPosition.reserved = reservedStatus;
-
-      // A garder pour tester visuellement les positions réservées (au lieu de marquer les positions visitées)
-      // reservedPosition.type = "_";
-    }
-
-    this.cellStore.updateCellReserved(reservedPosition.cellId, reservedPosition.reserved);
   }
 
   /**
@@ -117,9 +85,8 @@ export class MaisonDataNettoyageService extends MaisonDataService<MaisonConfig> 
     // Ici, l'update du  signal est automatique car on a une copie par référence
 
     // On ne veut pas que le status de la base soit modifiée
-    if (lastVisitedCell.cellType !== 'B') {
+    if (lastVisitedCell.cellType !== 'base') {
       lastVisitedCell.visited = true;
-      lastVisitedCell.cellType = '_';
       lastVisitedCell.visitorId = robotId;
     }
 

@@ -247,7 +247,7 @@ export class RobotAspiratorWithNextPositionsTabService {
     // Empêcher la recherche d'un nouveau chemin si le robot doit rentrer à la base par manque d'énergie
     if (!nextPathStopSearchFlag) {
       cheminRestant = this.algoCheminOptimalService.calculerCheminSuivant(
-        this.robot.isRobotReturningToBase, this.cellStore.maisonGrid(), this.robot.basePosition, this.robot.position
+        this.robot.isRobotReturningToBase, this.cellStore.maisonGrid(), this.robot.basePosition, this.robot.position, this.robot.robotId
       );
 
       console.log("cheminRestant :");
@@ -323,7 +323,13 @@ export class RobotAspiratorWithNextPositionsTabService {
     // Sinon si le chemin actuel est terminé, chercher la prochaine destination
     // (cette action est valable seulement si ce n'est pas un retour à la base)
     else if (cheminRestant.length === 0 && this.robot.isRobotReturningToBase === false) {
-      cheminRestant = this.algoCheminOptimalService.calculerCheminSuivant(false, this.cellStore.maisonGrid(), this.robot.basePosition, this.robot.position);
+      cheminRestant = this.algoCheminOptimalService.calculerCheminSuivant(
+        false,
+        this.cellStore.maisonGrid(),
+        this.robot.basePosition,
+        this.robot.position,
+        this.robot.robotId
+      );
       // Si aucune nouvelle destination n'est trouvée, le netttoyage est complet :
       if (cheminRestant.length === 0) {
         console.log("Aucun chemin trouvé !")

@@ -29,10 +29,11 @@ export class CellSelectors {
         return state?.obstacles;
     }
 
-    // Sélecteur : cellules de type sol ('O' ou '_')
+    // Sélecteur : cellules de type sol ('floor')
     @Selector([CellSelectors.items])
     static floorItems(items: CellElement[]): CellElement[] {
-        return items?.filter(it => it.cellType === 'O' || it.cellType === '_');
+        // todo: ATTENTION: 2 types à la base: O et non-visitée
+        return items?.filter(it => it.cellType === 'floor');
     }
 
     // Sélecteur : cellules non visitées (utilise `floorItems` pour éviter de recalculer)
@@ -45,11 +46,5 @@ export class CellSelectors {
     @Selector([CellSelectors.floorItems])
     static visitedItems(floorItems: CellElement[]): CellElement[] {
         return floorItems?.filter((it) => it.visited);
-    }
-
-    // Sélecteur : cellules réservées (utilise `floorItems` pour éviter de recalculer)
-    @Selector([CellSelectors.floorItems])
-    static reservedItems(floorItems: CellElement[]): CellElement[] {
-        return floorItems?.filter(it => it.reserved);
     }
 }

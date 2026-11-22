@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Action, State, StateContext } from '@ngxs/store';
 import { CellElement, CellsStateModel, newCell } from './maison.model';
-import { AddCell, InitMaison, UpdateCellByItsPosition, UpdateCellReserved, UpdateCellType, UpdateCellVisited } from './maison.actions';
+import { AddCell, InitMaison, UpdateCellByItsPosition, UpdateCellType, UpdateCellVisited } from './maison.actions';
 import { GridPosition } from '../../classes/models/grid-position';
 
 @State<CellsStateModel>({
@@ -29,7 +29,7 @@ export class CellState {
                 items.push(newCell(
                     state.cellId + items.length,
                     new GridPosition(row, col),
-                    obstacleKeys.has(`${row},${col}`) ? 'X' : 'O'
+                    obstacleKeys.has(`${row},${col}`) ? 'wall' : 'floor'
                 ));
             }
         }
@@ -51,7 +51,7 @@ export class CellState {
         ctx.setState({
             ...state,
             items: [...state.items, newCell(state.cellId, action.position, action.cellType)],
-            cellId: state.cellId + 1,
+            cellId: toCellId(action.position, ConstantesUtils.COLS),
         });
     }
 
@@ -83,20 +83,6 @@ export class CellState {
         });
     }
 
-    @Action(UpdateCellReserved)
-    updateCellReserved(ctx: StateContext<CellsStateModel>, action: UpdateCellReserved): void {
-        const state: CellsStateModel = ctx.getState();
-
-        const items: CellElement[] = state.items.map(item =>
-            item.cellId === action.cellId ? { ...item, reserved: action.reserved } : item
-        );
-
-        ctx.setState({
-            ...state,
-            items, // Immutabilité
-        });
-    }
-
     @Action(UpdateCellByItsPosition)
     updateCellByPosition(ctx: StateContext<CellsStateModel>, action: UpdateCellByItsPosition): void {
         const state: CellsStateModel = ctx.getState();
@@ -110,4 +96,13 @@ export class CellState {
             items, // Immutabilité
         });
     }
+}
+
+// Une fonction PURE — la seule source de la règle d'identité
+export function toCellId(pos: GridPosition, cols: number): number {
+    return pos.row * cols + pos.col;      // (3,1) sur 10 colonnes → id 13, toujours
+}
+
+export class ConstantesUtils {
+    public static COLS: 10;
 }

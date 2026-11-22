@@ -3,30 +3,27 @@ import { GridPosition } from "../../classes/models/grid-position";
 export interface CellElement {
     cellId: number,
     position: GridPosition;
-    cellType: 'O' | 'X' | 'B' | '_'; // 'O' = non visitée, 'X' = mur, 'B' = base, '_' = visitée
+    cellType: 'floor' | 'wall' | 'base'; // 'floor' = non visitée, 'wall' = mur, 'base' = base
     visited: boolean;
-    reserved: boolean;
     visitorId: string;
 }
 
-export function newDefaultCell(row: number, col: number, cellType: 'O' | 'X' | 'B' | '_'): CellElement {
+export function newDefaultCell(row: number, col: number, cellType: 'floor' | 'wall' | 'base'): CellElement {
     return {
         cellId: -1,
         position: new GridPosition(row, col),
         cellType,
         visited: false,
-        reserved: false,
         visitorId: "",
     };
 }
 
-export function newCell(cellId: number, position: GridPosition, cellType: 'O' | 'X' | 'B' | '_'): CellElement {
+export function newCell(cellId: number, position: GridPosition, cellType: 'floor' | 'wall' | 'base'): CellElement {
     return {
         cellId,
         position,
         cellType,
         visited: false,
-        reserved: false,
         visitorId: "",
     };
 }

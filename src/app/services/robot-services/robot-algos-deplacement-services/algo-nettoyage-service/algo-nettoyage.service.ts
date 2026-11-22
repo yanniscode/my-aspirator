@@ -11,59 +11,69 @@ export class AlgoNettoyageService extends AlgoCheminOptimalService {
 
   protected loggerService: LoggerService = inject(LoggerService);
 
+  private readonly reservedCells = new Map<number, string>();   // clé "col,row" → robotId réservant
+
   constructor() {
     super();
   }
 
-  // Trouver la prochaine cellule accessible non visitée la plus proche
-  public override trouverProchaineDestination(maison: CellElement[][], position: GridPosition): CellElement | null {
-    // console.log("AlgoNettoyageService - trouverProchaineDestination()");
+  public reserveCell(cell: CellElement, robotId: string): void {
+    this.reservedCells.set(cell.cellId, robotId);
+  }
 
-    // Utiliser un algorithme de recherche en largeur (BFS) pour trouver la cellule non visitée la plus proche
-    // Cellules adjacentes:
-    const queue: { cellElement: CellElement; distance: number }[] = [];
-    // Positions visitées:
-    const visited: Set<string> = new Set();
+  public clearReservations() {
+    this.reservedCells.clear();
+  }
 
-    // Ajout de la position actuelle aux positions visitées:
-    const positionKey: string = `${position.col},${position.row}`;
-    visited.add(positionKey);
+  public isReservedByOther(cell: CellElement, robotId: string): boolean {
+    const owner = this.reservedCells.get(cell.cellId);
+    return owner !== undefined && owner !== robotId;   // ✅ sa propre réservation est transparente
+  }
 
-    // Recherche des cases adjacentes à la position actuelle
-    // On ne les ajoute à la queue que si elles ne sont pas réservées par un autre robot
-    this.obtenirCellulesAdjacentes(maison, position).forEach(cellElement => {
-      if (!cellElement.reserved) {
-        queue.push({ cellElement: cellElement, distance: 1 });
-        visited.add(`${cellElement.position.col},${cellElement.position.row}`);
-      }
+  private toKey(position: GridPosition) {
+    return `${position.col},${position.row}`;
+  }
+
+  /*
+  * Trouver la prochaine cellule accessible non visitée la plus proche
+  */
+  public override trouverProchaineDestination(
+    maison: CellElement[][],
+    position: GridPosition,
+    robotId: string
+  ): CellElement | null {
+
+    const queue: { cell: CellElement; distance: number }[] = [];
+    const explored = new Set<string>();   // ✅ renommé : "visited" entrait en collision avec cell.visited !
+
+    explored.add(this.toKey(position));
+
+    this.obtenirCellulesAdjacentes(maison, position).forEach(cell => {
+      explored.add(this.toKey(cell.position));
+      queue.push({ cell, distance: 1 });    // ✅ pas de filtre ici — tout passe, le check se fait au défilage
     });
 
-    // On ajoute la position adjacente à la queue
-    // On refait l'opération jusqu'à ce qu'on aie trouvé une case non-visitée
     while (queue.length > 0) {
-      const { cellElement: cellElement, distance } = queue.shift()!;
+      const { cell, distance } = queue.shift()!;
 
-      // Si la cellule n'est pas encore visitée et n'est pas un obstacle, la retourner
-      if (!cellElement.visited && cellElement.cellType !== 'X' && cellElement.cellType !== 'B') {
-        return cellElement;
+      // Candidate ?
+      if (!cell.visited
+        && cell.cellType === 'floor'
+        && !this.isReservedByOther(cell, robotId)) {   // LE check, au bon endroit
+        return cell;
       }
 
-      // TODO: REVOIR LE CHIFFRE SI NÉCESSAIRE
-      // Si la distance est trop grande, ne pas continuer la recherche
-      if (distance > 20) { // Une limite arbitraire pour éviter une boucle infinie
-        continue;
-      }
+      if (distance > 20) continue;
 
-      // Ajouter les cellules adjacentes à la file d'attente
-      this.obtenirCellulesAdjacentes(maison, cellElement.position).forEach(adjacentCell => {
-        const key = `${adjacentCell.position.col},${adjacentCell.position.row}`;
-        if (!visited.has(key)) {
-          queue.push({ cellElement: adjacentCell, distance: distance + 1 });
-          visited.add(key);
+      this.obtenirCellulesAdjacentes(maison, cell.position).forEach(adjacent => {
+        const key = this.toKey(adjacent.position);
+        if (!explored.has(key)) {
+          explored.add(key);
+          queue.push({ cell: adjacent, distance: distance + 1 });
         }
       });
     }
-    return null; // Aucune cellule non visitée accessible trouvée
+    return null;
   }
 
   // Algorithme A* pour trouver le chemin optimal
@@ -132,7 +142,7 @@ export class AlgoNettoyageService extends AlgoCheminOptimalService {
 
       for (const voisin of voisins) {
         // Ignorer les obstacles
-        if (voisin.cellType === 'X') continue;
+        if (voisin.cellType === 'wall') continue;
 
         const voisinKey = positionKey(voisin.position);
 

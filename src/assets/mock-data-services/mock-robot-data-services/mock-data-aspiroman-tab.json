@@ -12,17 +12,11 @@
             "row": 3,
             "col": 3
         },
-        "startCoordinate": {
-            "x": 150,
-            "y": 150
-        },
-        "targetCoordinate": {
-            "x": 150,
-            "y": 150
-        },
         "isRobotStarted": false,
-        "robotWidth": 42,
-        "labelColor": "#B71C1C",
+        "render": {
+            "robotWidth": 42,
+            "labelColor": "#B71C1C"
+        },
         "basePosition": {
             "row": 3,
             "col": 3
@@ -46,17 +40,11 @@
             "row": 5,
             "col": 6
         },
-        "startCoordinate": {
-            "x": 300,
-            "y": 250
-        },
-        "targetCoordinate": {
-            "x": 300,
-            "y": 250
-        },
         "isRobotStarted": false,
-        "robotWidth": 42,
-        "labelColor": "#6A1B9A",
+        "render": {
+            "robotWidth": 42,
+            "labelColor": "#6A1B9A"
+        },
         "basePosition": {
             "row": 5,
             "col": 6

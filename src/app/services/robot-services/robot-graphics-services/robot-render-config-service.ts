@@ -9,8 +9,8 @@ export class RobotRenderConfigService {
     public setConfigs(robots: Robot[]): void {
         robots.forEach(r => this.configs.set(r.robotId, {
             robotId: r.robotId,
-            spriteWidth: (r as any).robotWidth,   // pendant la migration : lire depuis le JSON brut
-            labelColor: (r as any).labelColor,
+            spriteWidth: (r as any).render.robotWidth,   // pendant la migration : lire depuis le JSON brut
+            labelColor: (r as any).render.labelColor,
         }));
     }
 

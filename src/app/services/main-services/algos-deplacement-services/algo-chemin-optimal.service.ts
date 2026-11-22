@@ -8,10 +8,10 @@ import { CellElement } from '../../../data-access/maison-data-access/maison.mode
 export class AlgoCheminOptimalService {
 
   // méthode utilisée par RobotAspiratorWithNextPositionsTabService
-  public calculerCheminSuivant(isRetourAlaBase: boolean, maison: CellElement[][], basePosition: GridPosition, position: GridPosition): GridPosition[] {
+  public calculerCheminSuivant(isRetourAlaBase: boolean, maison: CellElement[][], basePosition: GridPosition, position: GridPosition, robotId: string): GridPosition[] {
     console.log("AlgoCheminOptimalService - calculerCheminSuivant()");
 
-    const prochaineCellule = this.trouverProchaineDestination(maison, position);
+    const prochaineCellule = this.trouverProchaineDestination(maison, position, robotId);
     // console.log(prochaineCellule);
 
     // isRetourAlaBase n'est vrai ici que si prochaineCellule est null ou undefined
@@ -31,7 +31,7 @@ export class AlgoCheminOptimalService {
   }
 
   // Trouver la prochaine cellule accessible non visitée la plus proche (méthode générique)
-  public trouverProchaineDestination(maison: CellElement[][], position: GridPosition): CellElement | null {
+  public trouverProchaineDestination(maison: CellElement[][], position: GridPosition, robotId: string): CellElement | null {
     // console.log("AlgoCheminOptimalService - trouverProchaineDestination()");
 
     // Utiliser un algorithme de recherche en largeur (BFS) pour trouver la cellule non visitée la plus proche
@@ -56,8 +56,8 @@ export class AlgoCheminOptimalService {
     while (queue.length > 0) {
       const { cellElement: cellElement, distance } = queue.shift()!;
 
-      // Si la cellule n'est pas encore visitée et n'est pas un obstacle, la retourner
-      if (!cellElement.visited && cellElement.cellType !== 'X' && cellElement.cellType !== 'B') {
+      // Si la cellule n'est pas encore visitée, la retourner
+      if (!cellElement.visited && cellElement.cellType === 'floor') {
         return cellElement;
       }
 
@@ -160,7 +160,7 @@ export class AlgoCheminOptimalService {
 
       for (const voisin of voisins) {
         // Ignorer les obstacles
-        if (voisin.cellType === 'X') continue;
+        if (voisin.cellType === 'wall') continue;
 
         const voisinKey = positionKey(voisin.position);
 
@@ -258,10 +258,10 @@ export class AlgoCheminOptimalService {
     const newCol = newPosition.col;
     const newRow = newPosition.row;
 
-    // Vérifier si la nouvelle position est dans les limites de la maison et si ce n'est pas un mur (bloc de type "X")
+    // Vérifier si la nouvelle position est dans les limites de la maison et si ce n'est pas un mur (bloc de type 'wall')
     if (newCol >= 0 && newCol < maison[0].length &&
       newRow >= 0 && newRow < maison.length &&
-      "X" != maison[newRow][newCol].cellType
+      'wall' != maison[newRow][newCol].cellType
     ) {
       return new GridPosition(newRow, newCol);
     }
@@ -293,10 +293,10 @@ export class AlgoCheminOptimalService {
       const newCol = position.col + dir.dx;
       const newRow = position.row + dir.dy;
 
-      // Vérifier si la nouvelle position est dans les limites de la maison et si ce n'est pas un mur (bloc de type "X")
+      // Vérifier si la nouvelle position est dans les limites de la maison et si ce n'est pas un mur (bloc de type 'wall')
       if (newCol >= 0 && newCol < maison[0].length &&
         newRow >= 0 && newRow < maison.length &&
-        "X" != maison[newRow][newCol].cellType
+        'wall' != maison[newRow][newCol].cellType
       ) {
         cellules.push(maison[newRow][newCol]);
       }

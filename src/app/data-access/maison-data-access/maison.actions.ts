@@ -8,7 +8,7 @@ export class InitMaison {
 export class AddCell {
     static readonly type = '[Cell] Add cell';
     constructor(
-        public cellType: 'O' | 'X' | 'B' | '_',
+        public cellType: 'floor' | 'wall' | 'base',
         public position: GridPosition,
     ) { }
 }
@@ -25,7 +25,7 @@ export class UpdateCellType {
     static readonly type = '[Cell] Update cell type';
     constructor(
         public readonly cellId: number,
-        public readonly cellType: 'O' | 'X' | 'B' | '_',
+        public readonly cellType: 'floor' | 'wall' | 'base',
     ) { }
 }
 
@@ -37,12 +37,3 @@ export class UpdateCellVisited {
         public readonly robotId: string,
     ) { }
 }
-
-export class UpdateCellReserved {
-    static readonly type = '[Cell] Update cell reserved';
-    constructor(
-        public readonly cellId: number,
-        public readonly reserved: boolean,
-    ) { }
-}
-

@@ -2,7 +2,6 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { GridPosition } from '../../../../classes/models/grid-position';
 import { RobotActionService } from '../robot-action.service';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
-import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 import { RobotAspiratorDataService } from '../../robot-data-services/robot-aspirator-data-service/robot-aspirator-data.service';
 import { CellStore } from '../../../../data-stores/maison.signal-store';
 import { CellElement } from '../../../../data-access/maison-data-access/maison.model';
@@ -15,7 +14,6 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
 
   private algoNettoyageService = inject(AlgoNettoyageService);
   private robotAspiratorDataService = inject(RobotAspiratorDataService);
-  private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
 
   private cellStore = inject(CellStore);
 
@@ -99,10 +97,15 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
           console.log(`### Nouvelle position de nettoyage trouvée pour le Robot ${aspirator.robotId} : row = ${nextPosition.row}, col = ${nextPosition.col} - Batterie: ${aspirator.batterie}%`);
 
           // Réservation de la position suivante trouvée (pour éviter la concurrence d'autres bots)
-          this.maisonDataNettoyageService.updateReservedCell(nextPosition, true);
+          let nextCellNettoyage: CellElement | undefined = this.getCellAt(nextPosition);
+          if (!nextCellNettoyage) return;
+          // TODO: revoir si nécessaire ici:
+          this.algoNettoyageService.reserveCell(nextCellNettoyage, aspirator.robotId);
 
           // MAJ du robot: déplacement normal
           this.robotAspiratorDataService.moveRobot(aspirator.robotId, nextPosition);
+
+          return;
         }
       }
     });
@@ -111,69 +114,71 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
   /** Méthodes propres au robot Aspirateur: */
 
   // Fonction principale pour nettoyer la maison
-  private nettoyer(robotModelInput: RobotAspirator): GridPosition {
+  private nettoyer(robot: RobotAspirator): GridPosition {
     console.log("RobotActionAspiratorService - nettoyer()");
 
     const maisonModel: CellElement[][] = this.cellStore.maisonGrid();
     if (!maisonModel) return new GridPosition();
 
     // Dé-réserver la position actuelle:
-    this.maisonDataNettoyageService.updateReservedCell(robotModelInput.position, false);
+    this.algoNettoyageService.clearReservations();          // ✅ reset avant chaque cycle
 
     // 1 - Chercher la prochaine case non visitée en vue (pas forcément la case adjacente !)
-    let prochaineCaseNonVisitee: CellElement | null = this.algoNettoyageService.trouverProchaineDestination(this.cellStore.maisonGrid(), robotModelInput.position);
+    let prochaineCaseNonVisitee: CellElement | null = this.algoNettoyageService.trouverProchaineDestination(this.cellStore.maisonGrid(), robot.position, robot.robotId);
     console.log(prochaineCaseNonVisitee);
 
     if (!prochaineCaseNonVisitee) {
       console.log("La maison est entièrement nettoyée !");
 
-      let positionRetourALaBase: GridPosition = this.retournerALaBase(robotModelInput);
+      let positionRetourALaBase: GridPosition = this.retournerALaBase(robot);
       console.log("positionRetourALaBase :" + positionRetourALaBase);
 
       if (!positionRetourALaBase) {
         console.log("Impossible de trouver un chemin vers la destination");
-        return robotModelInput.position;
+        return robot.position;
       }
 
       return positionRetourALaBase;
     }
+
+    this.algoNettoyageService.reserveCell(prochaineCaseNonVisitee, robot.robotId);   // ✅ réserve APRES choix
 
     // 2 - Recherche de la prochaine case adjacente à parcourir en direction de la prochaine case non visitée ciblée
 
     // Utiliser un algorithme de recherche de chemin optimal
     // On récupère la position 0 du chemin vers une position non nettoyée et (de préférence) non réservée avant
     let nextPositionNettoyage: GridPosition = this.algoNettoyageService.trouverPositionSuivante(
-      this.cellStore.maisonGrid(), robotModelInput.position, prochaineCaseNonVisitee.position
+      this.cellStore.maisonGrid(), robot.position, prochaineCaseNonVisitee.position
     );
 
     console.log("nextPositionNettoyage :" + nextPositionNettoyage);
     if (!nextPositionNettoyage) {
       console.log("Impossible de trouver un chemin vers la destination");
-      return robotModelInput.position;
+      return robot.position;
     }
 
     // On recherche la cellule correspondant à partir de la position suivante trouvée
     let nextCellNettoyage: CellElement | undefined = this.getCellAt(nextPositionNettoyage);
     if (!nextCellNettoyage) {
-      console.log("Impossible de trouver la cellule correspondant à la position (row: " + robotModelInput.position.row + ", col: " + robotModelInput.position.col);
-      return robotModelInput.position;
+      return robot.position;
     }
 
     // Position non réservée trouvée ! Est-elle disponible (non-réservée) ?
-    if (!nextCellNettoyage.reserved) {
+    if (!this.algoNettoyageService.isReservedByOther(nextCellNettoyage, robot.robotId)) {
       return nextPositionNettoyage;
     }
 
     // Sinon, recherche d'une autre position au hasard, autour du joueur
-    const cellulesVoisines = this.algoNettoyageService.obtenirCellulesAdjacentes(this.cellStore.maisonGrid(), robotModelInput.position);
+    const cellulesVoisines = this.algoNettoyageService.obtenirCellulesAdjacentes(this.cellStore.maisonGrid(), robot.position);
 
     const celluleRandom = this.algoNettoyageService.obtenirRandomCellVoisine(cellulesVoisines);
 
-    if (!celluleRandom?.reserved) {
+    if (!this.algoNettoyageService.isReservedByOther(celluleRandom, robot.robotId)) {
       console.log("random cell non réservée trouvée !");
 
       return celluleRandom!.position;
     }
+
     return nextPositionNettoyage;
   }
 

@@ -4,8 +4,7 @@ import { RobotDataService } from '../robot-data-services/robot-data.service';
 import { RobotAspiromanDataService } from '../robot-data-services/robot-aspiroman-data-service/robot-aspiroman-data.service';
 import { forkJoin, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
-import { RawRenderFields } from '../../../data-access/raw-robot.model';
-import { RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
+import { RawRobotData } from '../../../data-access/raw-robot.model';
 
 @Injectable({
   providedIn: 'root',
@@ -79,7 +78,7 @@ export class RobotDataFactoryService implements OnDestroy {
           console.log(data);
           if (!data) return;
 
-          const rawTab = data as (RobotStateItem & RawRenderFields)[];
+          const rawTab = data as RawRobotData[];
 
           robotDataService.setRobotSignalsList(rawTab);
           robotDataService.setRobotAspiratorBases(rawTab);
@@ -94,21 +93,6 @@ export class RobotDataFactoryService implements OnDestroy {
       map(() => void 0)
     );
   }
-
-  /**
- * Méthode de factory : crée les paramètres pour les services "Action" (les robots de type Joueur)
- */
-  // public createPlayersActionParams(): void {
-  //   console.log("ActionFactoryService - createPlayersActionParams()");
-
-  //   // Sélection des services des Joueurs à adapter selon les besoins (services de Joueurs)
-  //   this.robotDataServicesTab.forEach(robotDataService => {
-  //     if (robotDataService.serviceName === 'RobotAspiromanDataService') {
-  //       console.log(robotDataService.serviceName);
-  //       robotDataService.createPlayersActionParams();
-  //     }
-  //   });
-  // }
 
   /**
    * Méthode de factory qui intialise les signaux des players individualisés dans leur liste (pour synchroniser les données)
