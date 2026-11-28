@@ -10,7 +10,6 @@ export abstract class RobotActionAspiromanService extends RobotActionService<Asp
   constructor() {
     console.log("RobotActionAspiromanService - constructor()");
     super();
-    this.serviceName = "RobotActionAspiromanService";
   }
 
   // TODO: revoir CSS de la maison si on affiche ces logs dans l'ihm

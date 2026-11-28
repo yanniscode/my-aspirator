@@ -2,14 +2,15 @@ import { effect, inject, Injectable, signal, WritableSignal } from '@angular/cor
 import { AssetService } from '../asset-service/asset.service';
 
 import { RenderAnimationService } from '../render-animation-service/render-animation.service';
-import { RobotActionService } from '../../../robot-services/robot-action-services/robot-action.service';
 import { RenderFactoryService } from '../render-factory-service/render-factory.service';
 import { ActionFactoryService } from '../action-factory-service/action-factory.service';
 import { AssetFactoryService } from '../asset-factory-service/asset-factory.service';
 import { RobotDataFactoryService } from '../../../robot-services/robot-data-factory-service/robot-data-factory.service';
 import { RobotDataService } from '../../../robot-services/robot-data-services/robot-data.service';
 import { RobotStore } from '../../../../data-stores/robot.signal-store';
-import { isAspiroman } from '../../../../data-access/robot-data-access/robot.model';
+import { isAspiroman, RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
+import { RobotActionAspiratorService } from '../../../robot-services/robot-action-services/robot-action-aspirator-service/robot-action-aspirator.service';
+import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,13 +20,13 @@ export class AnimationFactoryService {
   // ─── Services injectés ──────────────────────────────────────────────────────
 
   private robotDataFactoryService = inject(RobotDataFactoryService);
-  private robotDataFactoryServicesTab: RobotDataService[] = this.robotDataFactoryService.getDataServicesTab();
 
   private assetFactoryService = inject(AssetFactoryService);
   private assetServicesTab: AssetService[] = this.assetFactoryService.getAssetServicesTab();
 
   private actionFactoryService = inject(ActionFactoryService);
-  private actionServicesTab: RobotActionService[] = this.actionFactoryService.getActionServicesTab();
+  private robotActionAspiratorService = inject(RobotActionAspiratorService);
+  private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
 
   private renderFactoryService = inject(RenderFactoryService);
 
@@ -342,60 +343,49 @@ export class AnimationFactoryService {
    */
   public startAnimationForPlayer(
     ctx: CanvasRenderingContext2D,
-    robotId: string
+    playerId: string
   ): void {
     console.log('AnimationFactoryService - startAnimationForPlayers()');
 
     if (!ctx) return;
 
-    const players = this.robotStore.players();
-    if (players.length === 0) return;
-
-    const player = players.find(r => r.robotId === robotId);
-    if (!player) return;
-
     // 1. d'abord : l'état du step, avant tout dispatch
-    const isPlayerRunning = this._isPlayerRunningSignals.get(robotId);
+    const isPlayerRunning = this._isPlayerRunningSignals.get(playerId);
     if (!isPlayerRunning) return;
     if (isPlayerRunning() === true) return;      // garde inchangée
     isPlayerRunning.set(true);                   // le step est "en vol" dès maintenant
 
-    this._playerLastStepTimeSignals.get(robotId)?.set(performance.now());
+    this._playerLastStepTimeSignals.get(playerId)?.set(performance.now());
     // Réinitialise la progression du joueur à 0 pour ce nouveau step
-    this.robotDataFactoryService.animationPlayerProgSignals.get(robotId)?.set(0);
+    this.robotDataFactoryService.animationPlayerProgSignals.get(playerId)?.set(0);
 
-    // Mise à jour du modèle (déplacement + cellules visitées)
-    this.actionServicesTab.forEach(actionService => {
-      if (actionService.serviceName === "RobotActionAspiromanService") {
-        // on passe par la factory d'Action des robots "Joueurs" pour déclencher le mouvement
-        this.actionFactoryService.triggerRobotPlayerMove(robotId);
-      }
-    });
+    // on passe par la factory d'Action pour déclencher le mouvement des robots "Joueurs"
+    this.actionFactoryService.triggerRobotPlayerMove(playerId);
 
     const animate = (currentTime: number) => {
       let deltaTime = -1;
 
-      const lastPlayerStepTimeSignals = this._playerLastStepTimeSignals.get(robotId);
+      const lastPlayerStepTimeSignals = this._playerLastStepTimeSignals.get(playerId);
       if (lastPlayerStepTimeSignals) {
         deltaTime = currentTime - lastPlayerStepTimeSignals();
       }
 
       if (deltaTime >= this.PLAYERS_STEP_DURATION) {
         // Step terminé : on fixe la progression à 1 (position finale exacte)
-        this.robotDataFactoryService.animationPlayerProgSignals.get(robotId)?.set(1);
+        this.robotDataFactoryService.animationPlayerProgSignals.get(playerId)?.set(1);
 
         // Si la boucle bots est active, elle dessine cette dernière frame.
         // Sinon on la dessine ici avant de s'arrêter.
         if (!this.areBotsRunning) {
           this.renderAnimation(ctx);
         }
-        this.stopPlayerAnimation(robotId);
+        this.stopPlayerAnimation(playerId);
         return;
       }
 
       // Met à jour la progression (0 → 1)
       const progress = deltaTime / this.PLAYERS_STEP_DURATION;
-      const animationPlayerProg = this.robotDataFactoryService.animationPlayerProgSignals.get(robotId);
+      const animationPlayerProg = this.robotDataFactoryService.animationPlayerProgSignals.get(playerId);
       if (animationPlayerProg) animationPlayerProg.set(progress);
 
       // Si la boucle bots est inactive (pas de robots IA), on dessine le joueur nous-même,
@@ -404,14 +394,14 @@ export class AnimationFactoryService {
         this.renderAnimation(ctx);
       }
 
-      const frameSignal = this._playerAnimationFrameId.get(robotId);
+      const frameSignal = this._playerAnimationFrameId.get(playerId);
       if (frameSignal) {
         frameSignal.set(requestAnimationFrame(animate));
       }
     };
 
     // Démarrage de l'animation : on set frameId au premier tour
-    const firstFrameSignal = this._playerAnimationFrameId.get(robotId);
+    const firstFrameSignal = this._playerAnimationFrameId.get(playerId);
     if (firstFrameSignal) {
       firstFrameSignal.set(requestAnimationFrame(animate));
     }
@@ -446,15 +436,13 @@ export class AnimationFactoryService {
   // ────────────────────────────────────────────────────────────────────────────
 
   private calculateAndUpdateBots(): void {
-    this.actionServicesTab.forEach(actionService => {
-      if (actionService.serviceName === 'RobotActionAspiratorService') {
-        actionService.calculateNewDirectionsForAllRobots();
-      }
-    });
-    this.robotDataFactoryServicesTab.forEach(robotDataFactoryService => {
-      if (robotDataFactoryService.serviceName === 'RobotAspiratorDataService') {
-        robotDataFactoryService.updateRobotsVisitedCells();
-      }
+    this.robotActionAspiratorService.calculateNewDirectionsForAllRobots();
+
+    const aspirators: RobotAspirator[] = this.robotStore.aspirators();
+    if (!aspirators || (aspirators && aspirators?.length <= 0)) return;
+
+    aspirators.forEach((aspirator: RobotAspirator) => {
+      this.maisonDataNettoyageService.updateVisitedCell(aspirator.lastPosition, aspirator.robotId);
     });
   }
 

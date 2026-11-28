@@ -3,21 +3,20 @@ import { RobotActionAspiratorService } from '../../../robot-services/robot-actio
 import { RobotActionAspiromanService } from '../../../robot-services/robot-action-services/robot-action-aspiroman-service/robot-action-aspiroman.service';
 import { RobotActionService } from '../../../robot-services/robot-action-services/robot-action.service';
 import { RobotAspiromanDataService } from '../../../robot-services/robot-data-services/robot-aspiroman-data-service/robot-aspiroman-data.service';
-import { RobotDataFactoryService } from '../../../robot-services/robot-data-factory-service/robot-data-factory.service';
-import { RobotDataService } from '../../../robot-services/robot-data-services/robot-data.service';
+import { RobotStore } from '../../../../data-stores/robot.signal-store';
+import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ActionFactoryService {
 
-  private robotDataFactoryService = inject(RobotDataFactoryService);
-  private robotDataFactoryServicesTab: RobotDataService[] = this.robotDataFactoryService.getDataServicesTab();
-
+  private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
   private robotAspiromanDataService = inject(RobotAspiromanDataService);
   private robotActionAspiratorService = inject(RobotActionAspiratorService);
   private robotActionAspiromanService = inject(RobotActionAspiromanService);
   private actionServicesTab: RobotActionService[] = [this.robotActionAspiratorService, this.robotActionAspiromanService];
+  private robotStore = inject(RobotStore);
 
   constructor() {
     console.log("ActionFactoryService - constructor()");
@@ -37,15 +36,12 @@ export class ActionFactoryService {
    *
    * @param playerName
    */
-  public triggerRobotPlayerMove(playerName: string) {
+  public triggerRobotPlayerMove(playerName: string): void {
     console.log("ActionFactoryService - triggerRobotPlayerMove");
 
     this.robotAspiromanDataService.moveRobot(playerName);
 
-    this.robotDataFactoryServicesTab.forEach(robotDataFactoryService => {
-      if (robotDataFactoryService.serviceName === 'RobotAspiromanDataService') {
-        robotDataFactoryService.updateRobotsVisitedCells();
-      }
-    });
+    const player = this.robotStore.playerById(playerName);
+    if (player) this.maisonDataNettoyageService.updateVisitedCell(player.lastPosition, player.robotId);
   }
 }

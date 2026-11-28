@@ -31,7 +31,6 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     console.log("RobotAspiratorDataService - constructor");
 
     super();
-    this.serviceName = "RobotAspiratorDataService";
   }
 
   public override getJsonData(): Observable<any> {
@@ -109,19 +108,6 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     } else {
       this.stopRobot(robotId);
     }
-  }
-
-  /**
-   * MAJ des positions visitées de la maison
-   */
-  public override updateRobotsVisitedCells(): void {
-    console.log("RobotActionAspiratorService - updateRobotsVisitedCells()");
-    const robots: RobotAspirator[] = this.robotStore.aspirators();
-    if (!robots || (robots && robots?.length <= 0)) return;
-
-    robots.forEach((robot: RobotAspirator) => {
-      this.maisonDataNettoyageService.updateVisitedCell(robot.lastPosition, robot.robotId);
-    });
   }
 
   private log(message: string) {

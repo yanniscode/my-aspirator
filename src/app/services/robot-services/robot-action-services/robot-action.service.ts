@@ -8,8 +8,6 @@ import { RobotStore } from '../../../data-stores/robot.signal-store';
 })
 export abstract class RobotActionService<T extends Robot = Robot> {
 
-  public serviceName = "";
-
   protected robotStore = inject(RobotStore);
   protected loggerService: LoggerService = inject(LoggerService);
 

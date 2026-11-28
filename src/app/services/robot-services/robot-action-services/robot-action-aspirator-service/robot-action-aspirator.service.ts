@@ -23,7 +23,6 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
   constructor() {
     console.log("RobotActionAspiratorService - constructor()");
     super();
-    this.serviceName = "RobotActionAspiratorService";
   }
 
   /**

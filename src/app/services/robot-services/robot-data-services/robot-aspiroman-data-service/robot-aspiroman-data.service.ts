@@ -5,12 +5,12 @@ import { LoggerService } from '../../../main-services/logger-service/logger.serv
 import { Direction } from '../../../../classes/utils/direction';
 import { Observable } from 'rxjs';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
-import { Aspiroman, isAspiroman, PlayerMoveSignalsProvider } from '../../../../data-access/robot-data-access/robot.model';
+import { Aspiroman, isAspiroman } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RobotAspiromanDataService extends RobotDataService<Aspiroman> implements PlayerMoveSignalsProvider {
+export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
 
   protected algoNettoyageService = inject(AlgoNettoyageService);
   private loggerService = inject(LoggerService);
@@ -49,7 +49,6 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> imple
   constructor() {
     console.log("AspiromanDataService - constructor");
     super();
-    this.serviceName = "RobotAspiromanDataService";
   }
 
   /**

@@ -15,8 +15,6 @@ import { MaisonDataNettoyageService } from '../../maison-services/maison-data-se
 })
 export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem> {
 
-  public serviceName = "";
-
   protected httpClient = inject(HttpClient);
   protected robotStore = inject(RobotStore);
   protected cellStore = inject(CellStore);
@@ -82,8 +80,8 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   }
 
   /**
- * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
- */
+   * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
+   */
   // TODO : concrète dans player ?
   public abstract createPlayersActionParams(): void;
 
@@ -117,28 +115,12 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   }
 
   /**
- * Met à jour la cellule visitée
- */
-  /**
-   * MAJ des positions visitées de la maison
+   * Déplace manuellement un robot à une position pour le nettoyage
+   *
+   * @param robotId
+   * @param position
+   * @param nextPosition
    */
-  public updateRobotsVisitedCells(): void {
-    console.log("RobotDataService - updateRobotsVisitedCells()");
-    const robots: RobotStateItem[] = this.robotStore.robots();
-    if (!robots || (robots && robots?.length <= 0)) return;
-
-    robots.forEach((robot: RobotStateItem) => {
-      this.maisonDataNettoyageService.updateVisitedCell(robot.lastPosition, robot.robotId);
-    });
-  }
-
-  /**
- * Déplace manuellement un robot à une position pour le nettoyage
- *
- * @param robotId
- * @param position
- * @param nextPosition
- */
   public abstract moveRobot(robotId: string, position: GridPosition, nextPosition: GridPosition): void;
 
   /**

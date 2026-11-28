@@ -27,7 +27,6 @@ export class RobotDataFactoryService implements OnDestroy {
   // Récupération du Signal pour le progress collectif (0 à 1) des bots
   public animationBotsProgSignal: WritableSignal<number> = signal(0);
   // Récupération de la Map de Signaux pour le progress individuel (0 à 1) des joueurs
-
   // TODO: revoir ici la signature + dans le store ?
   public animationPlayerProgSignals: Map<string, WritableSignal<number>> = new Map<string, WritableSignal<number>>();
   public animationPlayerDeathProgSignals: Map<string, WritableSignal<number>> = new Map<string, WritableSignal<number>>();
@@ -140,14 +139,11 @@ export class RobotDataFactoryService implements OnDestroy {
     this.robotDataServicesTab.forEach(robotDataService => {
 
       // Instanciation du signal de progression de l'animation individualisé des bots:
-      if (robotDataService.serviceName === "RobotAspiratorDataService") {
-        this.animationBotsProgSignal = this.robotAspiratorDataService._animationBotsProgSignal;
-      }
+      this.animationBotsProgSignal = this.robotAspiratorDataService._animationBotsProgSignal;
+
       // Instanciation des signaux de progression de l'animation individualisés pour chaque robot joueur:
-      if (robotDataService.serviceName === "RobotAspiromanDataService") {
-        this.animationPlayerProgSignals = this.robotAspiromanDataService._animationPlayerProgSignals;
-        this.animationPlayerDeathProgSignals = this.robotAspiromanDataService._animationPlayerDeathProgSignals;
-      }
+      this.animationPlayerProgSignals = this.robotAspiromanDataService._animationPlayerProgSignals;
+      this.animationPlayerDeathProgSignals = this.robotAspiromanDataService._animationPlayerDeathProgSignals;
     });
   }
 }
