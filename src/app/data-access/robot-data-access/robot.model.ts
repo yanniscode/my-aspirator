@@ -1,3 +1,4 @@
+import { WritableSignal } from "@angular/core";
 import { GridPosition } from "../../classes/models/grid-position";
 import { Direction } from "../../classes/utils/direction";
 
@@ -42,4 +43,8 @@ export function isAspiroman(robot: RobotStateItem): robot is Aspiroman {
 
 export function isRobotAspirator(robot: RobotStateItem): robot is RobotAspirator {
     return robot.robotType === 'aspirator';
+}
+
+export interface PlayerMoveSignalsProvider {
+    playerMoveDirectionSignals: Map<string, WritableSignal<string>>;
 }

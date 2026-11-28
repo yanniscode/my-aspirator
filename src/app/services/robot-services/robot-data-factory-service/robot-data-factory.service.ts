@@ -5,11 +5,14 @@ import { RobotAspiromanDataService } from '../robot-data-services/robot-aspiroma
 import { forkJoin, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
 import { RawRobotData } from '../../../data-access/raw-robot.model';
+import { PlayerMoveSignalsProvider, RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class RobotDataFactoryService implements OnDestroy {
+
+  private robotDataFactoryServicesTab: RobotDataService[];
 
   private robotAspiratorDataService = inject(RobotAspiratorDataService);
   private robotAspiromanDataService = inject(RobotAspiromanDataService);
@@ -32,6 +35,7 @@ export class RobotDataFactoryService implements OnDestroy {
   constructor() {
     console.log("RobotDataFactoryService - constructor()");
 
+    this.robotDataFactoryServicesTab = this.getDataServicesTab()
     // Instanciation des signaux de la progression de l'animation des robots de tout type
     this.setRobotsAnimationProgSignals();
   }
@@ -57,10 +61,12 @@ export class RobotDataFactoryService implements OnDestroy {
    * @param playerName
    * @returns
    */
-  public getPlayerMoveDirectionSignals(playerName: string) {
-    console.log("ActionFactoryService - getPlayerMoveDirectionSignals()");
-
-    return this.robotAspiromanDataService.playerMoveDirectionSignals.get(playerName);;
+  public getPlayerMoveDirectionSignals(playerName: string): WritableSignal<string> | undefined {
+    const provider = this.robotDataFactoryServicesTab.find(
+      (svc): svc is RobotDataService<RobotStateItem> & PlayerMoveSignalsProvider =>
+        'playerMoveDirectionSignals' in svc
+    );
+    return provider?.playerMoveDirectionSignals.get(playerName);
   }
 
   /**

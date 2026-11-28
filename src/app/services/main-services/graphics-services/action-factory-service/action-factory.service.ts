@@ -33,18 +33,6 @@ export class ActionFactoryService {
   }
 
   /**
-   * Renvoie la Map de signaux contenant la direction de déplacement manuelle en cours de chaque Joueur
-   *
-   * @param playerName
-   * @returns
-   */
-  public getPlayerMoveDirectionSignals(playerName: string) {
-    console.log("ActionFactoryService - getPlayerMoveDirectionSignals()");
-
-    return this.robotAspiromanDataService.playerMoveDirectionSignals.get(playerName);;
-  }
-
-  /**
    * Déclenche le déplacement d'un robot de type Joueur
    *
    * @param playerName

@@ -1,14 +1,11 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { RobotActionService } from '../robot-action.service';
-import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
 import { Aspiroman } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export abstract class RobotActionAspiromanService extends RobotActionService<Aspiroman> {
-
-  protected algoNettoyageService = inject(AlgoNettoyageService);
 
   constructor() {
     console.log("RobotActionAspiromanService - constructor()");

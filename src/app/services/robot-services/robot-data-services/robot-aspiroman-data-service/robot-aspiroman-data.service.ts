@@ -5,12 +5,12 @@ import { LoggerService } from '../../../main-services/logger-service/logger.serv
 import { Direction } from '../../../../classes/utils/direction';
 import { Observable } from 'rxjs';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
-import { Aspiroman, isAspiroman } from '../../../../data-access/robot-data-access/robot.model';
+import { Aspiroman, isAspiroman, PlayerMoveSignalsProvider } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
+export class RobotAspiromanDataService extends RobotDataService<Aspiroman> implements PlayerMoveSignalsProvider {
 
   protected algoNettoyageService = inject(AlgoNettoyageService);
   private loggerService = inject(LoggerService);
@@ -44,8 +44,7 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
 
   // Configuration de l'animation
   // Map de signaux contenant la direction de déplacement manuelle en cours de chaque Joueur
-  private readonly _playerMoveDirectionSignals: Map<string, WritableSignal<string>> = new Map<string, WritableSignal<string>>();
-  public readonly playerMoveDirectionSignals = this._playerMoveDirectionSignals;
+  public readonly playerMoveDirectionSignals: Map<string, WritableSignal<string>> = new Map<string, WritableSignal<string>>();
 
   constructor() {
     console.log("AspiromanDataService - constructor");
