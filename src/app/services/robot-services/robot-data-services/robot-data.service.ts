@@ -6,8 +6,9 @@ import { Direction } from '../../../classes/utils/direction';
 import { RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
 import { CellStore } from '../../../data-stores/maison.signal-store';
-import { RawRenderFields } from '../../../data-access/raw-robot.model';
+import { RawRobotData } from '../../../data-access/raw-robot.model';
 import { RobotRenderConfigService } from '../robot-graphics-services/robot-render-config-service';
+import { MaisonDataNettoyageService } from '../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,7 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   protected robotStore = inject(RobotStore);
   protected cellStore = inject(CellStore);
   private robotRenderConfigService = inject(RobotRenderConfigService);
-
+  protected maisonDataNettoyageService = inject(MaisonDataNettoyageService);
 
   protected url = "http://localhost:4200";
   protected mockRobotDatasPath = this.url + "";
@@ -34,20 +35,28 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   protected _robotIds: WritableSignal<string[]> = signal<string[]>([]);
   public readonly robotIds: Signal<string[]> = this._robotIds;
 
-  constructor() {
-    // constructor(protected http: HttpClient) {
-  }
+  // Chaque spécialiste déclare ce qu'il attend
+  protected abstract expectedRobotType: RobotStateItem['robotType'];
+
+  constructor() { }
 
   /**
    * Méthode générale pour instancier la liste de signaux de robots avec leurs données selon le type spécifié dans la classe qui en hérite
    *
    * @param robotAspiratorModelTab
    */
-  public setRobotSignalsList(rawTab: (T & RawRenderFields)[]): void {
+  public setRobotSignalsList(rawTab: RawRobotData[]): void {
+    // Validation : le fichier est-il homogène et du bon type ?
+    const invalid = rawTab.filter(r => r.robotType !== this.expectedRobotType);
+    if (invalid.length > 0) {
+      console.error(`${this.constructor.name}: JSON contient des robots de type inattendu`, invalid);
+      return;    // ou throw — tout ou rien pour un mock
+    }
+
     const gameModels: T[] = rawTab.map(
-      ({ render, ...gameFields }) => gameFields as T & RawRenderFields
+      ({ render: _rdr, ...gameFields }) => gameFields as T
     );
-    this.robotStore.addRobots(gameModels as RobotStateItem[]);
+    this.robotStore.addRobots(gameModels);
     this.robotRenderConfigService.setConfigs(rawTab);
   }
 
@@ -56,7 +65,13 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
    */
   public abstract getJsonData(): Observable<any>;
 
-  public abstract setRobotAspiratorBases(robotModelTab: T[]): void;
+  public setRobotAspiratorBases(tTab: RobotStateItem[]): void {
+    tTab.forEach((tModel: RobotStateItem) => {
+      // Ajout de la base du robot dans la Maison
+      const tBasePosition: GridPosition = { ...tModel.basePosition };
+      this.maisonDataNettoyageService.updateMaisonRobotBase(tBasePosition, tModel.robotId);
+    });
+  }
 
   /**
    * Nettoye la map générique de signaux
@@ -69,6 +84,7 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   /**
  * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
  */
+  // TODO : concrète dans player ?
   public abstract createPlayersActionParams(): void;
 
   // MÉTHODES D'ACTION SUR LE ROBOT:
@@ -103,7 +119,18 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   /**
  * Met à jour la cellule visitée
  */
-  public abstract updateRobotsVisitedCells(): void;
+  /**
+   * MAJ des positions visitées de la maison
+   */
+  public updateRobotsVisitedCells(): void {
+    console.log("RobotDataService - updateRobotsVisitedCells()");
+    const robots: RobotStateItem[] = this.robotStore.robots();
+    if (!robots || (robots && robots?.length <= 0)) return;
+
+    robots.forEach((robot: RobotStateItem) => {
+      this.maisonDataNettoyageService.updateVisitedCell(robot.lastPosition, robot.robotId);
+    });
+  }
 
   /**
  * Déplace manuellement un robot à une position pour le nettoyage
@@ -118,9 +145,14 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
    * Arrêt d'un robot à une position
    *
    * @param robotId
-   * @param position
-   * @param nextPosition
    * @returns
    */
-  public abstract stopRobot(robotId: string, position: GridPosition, nextPosition: GridPosition): void;
+  public stopRobot(robotId: string): void {
+    console.log("RobotDataService - stopRobot()");
+
+    const robotSignal: RobotStateItem | undefined = this.robotStore.robotById(robotId);
+    if (!robotSignal) return;
+
+    this.robotStore.stopRobot(robotId);
+  }
 }

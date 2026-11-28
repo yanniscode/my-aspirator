@@ -72,7 +72,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
 
     this.robotDataFactoryService.createRobotsParams().pipe(takeUntil(this.endedSubscription$))
       .subscribe(() => {
-        // TODO: laisser ici ?
+        // TODO: laisser ici createPlayersActionParams() ?
         // this.robotDataFactoryService.createPlayersActionParams();
         this.animationFactoryService.createRobotPlayersAnimationParams();
         this.robotsReady$.next();    // notifie que les robots sont prêts

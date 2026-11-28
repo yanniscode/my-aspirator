@@ -3,11 +3,16 @@ import { RobotActionAspiratorService } from '../../../robot-services/robot-actio
 import { RobotActionAspiromanService } from '../../../robot-services/robot-action-services/robot-action-aspiroman-service/robot-action-aspiroman.service';
 import { RobotActionService } from '../../../robot-services/robot-action-services/robot-action.service';
 import { RobotAspiromanDataService } from '../../../robot-services/robot-data-services/robot-aspiroman-data-service/robot-aspiroman-data.service';
+import { RobotDataFactoryService } from '../../../robot-services/robot-data-factory-service/robot-data-factory.service';
+import { RobotDataService } from '../../../robot-services/robot-data-services/robot-data.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ActionFactoryService {
+
+  private robotDataFactoryService = inject(RobotDataFactoryService);
+  private robotDataFactoryServicesTab: RobotDataService[] = this.robotDataFactoryService.getDataServicesTab();
 
   private robotAspiromanDataService = inject(RobotAspiromanDataService);
   private robotActionAspiratorService = inject(RobotActionAspiratorService);
@@ -48,6 +53,11 @@ export class ActionFactoryService {
     console.log("ActionFactoryService - triggerRobotPlayerMove");
 
     this.robotAspiromanDataService.moveRobot(playerName);
-    this.robotAspiromanDataService.updateRobotsVisitedCells();
+
+    this.robotDataFactoryServicesTab.forEach(robotDataFactoryService => {
+      if (robotDataFactoryService.serviceName === 'RobotAspiromanDataService') {
+        robotDataFactoryService.updateRobotsVisitedCells();
+      }
+    });
   }
 }

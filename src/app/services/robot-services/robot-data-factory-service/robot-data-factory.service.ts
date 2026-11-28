@@ -78,9 +78,9 @@ export class RobotDataFactoryService implements OnDestroy {
           console.log(data);
           if (!data) return;
 
-          const rawTab = data as RawRobotData[];
+          const rawTab = data as RawRobotData[]; // homogène (un fichier par type)
 
-          robotDataService.setRobotSignalsList(rawTab);
+          robotDataService.setRobotSignalsList(rawTab); // la base valide et trie
           robotDataService.setRobotAspiratorBases(rawTab);
 
           robotDataService.createPlayersActionParams();

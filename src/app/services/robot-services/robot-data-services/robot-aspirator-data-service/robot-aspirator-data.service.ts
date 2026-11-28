@@ -2,7 +2,6 @@ import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/cor
 import { RobotDataService as RobotDataService } from '../robot-data.service';
 import { GridPosition } from '../../../../classes/models/grid-position';
 import { LoggerService } from '../../../main-services/logger-service/logger.service';
-import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 import { PixelPosition } from '../../../../classes/models/pixel-position';
 import { Observable } from 'rxjs';
 import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
@@ -13,10 +12,11 @@ import { gridToPixel } from '../../../../utils/graphic-utils';
 })
 export abstract class RobotAspiratorDataService extends RobotDataService<RobotAspirator> {
 
-  private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
   private loggerService = inject(LoggerService);
 
   protected override mockRobotDatasPath = this.url + "/assets/mock-data-services/mock-robot-data-services/mock-data-robot-aspirator-tab.json";
+
+  protected readonly expectedRobotType = 'aspirator' as const;
 
   // TODO: individualiser le progress pour les bots aussi ?
   // Signal pour le progress (0 à 1) synchronisé des bots
@@ -38,17 +38,6 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     return this.httpClient.get(this.mockRobotDatasPath);
   }
 
-  public override setRobotAspiratorBases(robotModelTab: RobotAspirator[]): void {
-    console.log("RobotAspiratorDataService - setRobotAspiratorBases()");
-
-    robotModelTab.forEach((robotModel: RobotAspirator) => {
-      const robotAspiratorModel = { ...robotModel };
-
-      // Ajout de la base du robot dans la Maison
-      const robotBasePosition: GridPosition = { ...robotAspiratorModel.basePosition };
-      this.maisonDataNettoyageService.updateMaisonRobotBase(robotBasePosition, robotAspiratorModel.robotId);
-    });
-  }
 
   /**
    * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
@@ -120,23 +109,6 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     } else {
       this.stopRobot(robotId);
     }
-  }
-
-  /**
-   * Arrêt d'un robot à une position
-   *
-   * @param robotId
-   * @param position
-   * @param nextPosition
-   * @returns
-   */
-  public override stopRobot(robotId: string): void {
-    console.log("RobotActionAspiratorService - stopRobot()");
-
-    const robot: RobotAspirator | undefined = this.robotStore.aspiratorById(robotId);
-    if (!robot) return;
-
-    this.robotStore.stopRobot(robotId);
   }
 
   /**

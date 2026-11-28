@@ -2,7 +2,6 @@ import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/cor
 import { RobotDataService as RobotDataService } from '../robot-data.service';
 import { GridPosition } from '../../../../classes/models/grid-position';
 import { LoggerService } from '../../../main-services/logger-service/logger.service';
-import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
 import { Direction } from '../../../../classes/utils/direction';
 import { Observable } from 'rxjs';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
@@ -13,11 +12,12 @@ import { Aspiroman, isAspiroman } from '../../../../data-access/robot-data-acces
 })
 export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
 
-  private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
   protected algoNettoyageService = inject(AlgoNettoyageService);
   private loggerService = inject(LoggerService);
 
   protected override mockRobotDatasPath = this.url + "/assets/mock-data-services/mock-robot-data-services/mock-data-aspiroman-tab.json";
+
+  protected readonly expectedRobotType = 'player' as const;
 
   // Map de Signals pour le progress (0 à 1) individualisé des joueurs
   public readonly _animationPlayerProgSignals: Map<string, WritableSignal<number>> = new Map<string, WritableSignal<number>>();   // le rendu reçoit un Signal<number> non inscriptible
@@ -43,8 +43,6 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
   }
 
   // Configuration de l'animation
-  private readonly CELL_SIZE = 50; // td-maison: width / height: 50px
-
   // Map de signaux contenant la direction de déplacement manuelle en cours de chaque Joueur
   private readonly _playerMoveDirectionSignals: Map<string, WritableSignal<string>> = new Map<string, WritableSignal<string>>();
   public readonly playerMoveDirectionSignals = this._playerMoveDirectionSignals;
@@ -68,23 +66,6 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
   public override getJsonData(): Observable<any> {
     return this.httpClient.get(this.mockRobotDatasPath);
   }
-
-  /**
-   *
-   * @param robotModelTab
-   */
-  public override setRobotAspiratorBases(robotModelTab: Aspiroman[]): void {
-    console.log("RobotAspiromanDataService - setRobotAspiratorBases()");
-
-    robotModelTab.forEach((robotModel: Aspiroman) => {
-      const aspiromanModel = { ...robotModel };
-
-      // Ajout de la base du robot dans la Maison
-      const robotBasePosition: GridPosition = { ...aspiromanModel.basePosition };
-      this.maisonDataNettoyageService.updateMaisonRobotBase(robotBasePosition, aspiromanModel.robotId);
-    });
-  }
-
 
   /**
    * Ajout de la base de chaque robot dans la Maison
@@ -170,31 +151,8 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
   }
 
   /**
- * Arrêt d'un robot à une position
- *
- * @param robotId
- * @param position
- * @param nextPosition
- * @returns
- */
-  public override stopRobot(robotId: string): void {
-    console.log("RobotAspiromanDataService - stopRobot()");
-
-    const robotSignal: Aspiroman | undefined = this.robotStore.playerById(robotId);
-    if (!robotSignal) return;
-
-    this.robotStore.stopRobot(robotId);
-  }
-
-  /**
    * MAJ des positions visitées de la maison
    */
-  public override updateRobotsVisitedCells(): void {
-    console.log("RobotActionAspiratorService - updateRobotsVisitedCells()");
-    this.robotStore.players().forEach((robot) => {
-      this.maisonDataNettoyageService.updateVisitedCell(robot.lastPosition, robot.robotId);
-    });
-  }
 
   /**
    *

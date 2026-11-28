@@ -15,6 +15,7 @@ export abstract class RobotActionService<T extends Robot = Robot> {
 
   /**
    * Calcule de nouvelles directions selon l'intervalle donnée
+   * Abstraite car dépend de l'algorithme de déplacement choisi pour le type de robot qui en hérite
    */
   public abstract calculateNewDirectionsForAllRobots(): void;
 }
