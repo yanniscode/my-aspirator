@@ -24,7 +24,7 @@ export class RenderFactoryService {
      *
      * @returns
      */
-    public getAllRenderAnimationServicesTab(): RenderAnimationService[] {
+    public getRenderAllAnimationServicesTab(): RenderAnimationService[] {
         return this.renderAllAnimationServicesTab;
     }
 }

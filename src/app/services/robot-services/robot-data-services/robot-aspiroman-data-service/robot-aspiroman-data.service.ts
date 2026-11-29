@@ -5,12 +5,12 @@ import { LoggerService } from '../../../main-services/logger-service/logger.serv
 import { Direction } from '../../../../classes/utils/direction';
 import { Observable } from 'rxjs';
 import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/algo-nettoyage-service/algo-nettoyage.service';
-import { Aspiroman, isAspiroman } from '../../../../data-access/robot-data-access/robot.model';
+import { Aspiroman, isAspiroman, PlayersActionParamsProvider } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
+export class RobotAspiromanDataService extends RobotDataService<Aspiroman> implements PlayersActionParamsProvider {
 
   protected algoNettoyageService = inject(AlgoNettoyageService);
   private loggerService = inject(LoggerService);
@@ -54,7 +54,7 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
   /**
    * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
    */
-  public override createPlayersActionParams(): void {
+  public createPlayersActionParams(): void {
     this.robotStore.players().forEach(player => {
       this.playerMoveDirectionSignals.set(player.robotId, signal(""));
       this.createProgSignals(player.robotId);
@@ -81,7 +81,7 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
     });
   }
 
-  protected getRobotDirectionByDirection(mouvement: string): string {
+  protected getRobotDirectionMouvement(mouvement: string): string {
     // dx: 0, dy: -1  // Nord
     if (mouvement === "ArrowUp") {
       return Direction.NORTH;
@@ -126,7 +126,7 @@ export class RobotAspiromanDataService extends RobotDataService<Aspiroman> {
       nextPosition = { ...robot.position };
     } else {
       nextPosition = this.algoNettoyageService.obtenirPositionSuivanteManuelle(mouvement, robot.position, this.cellStore.maisonGrid());
-      robotDirection = this.getRobotDirectionByDirection(mouvement);
+      robotDirection = this.getRobotDirectionMouvement(mouvement);
     }
 
     const consommationParMouvement = robot.consommationParMouvement;

@@ -5,7 +5,7 @@ import { RobotAspiromanDataService } from '../robot-data-services/robot-aspiroma
 import { forkJoin, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { RobotStore } from '../../../data-stores/robot.signal-store';
 import { RawRobotData } from '../../../data-access/raw-robot.model';
-import { PlayerMoveSignalsProvider, RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
+import { PlayerMoveSignalsProvider, PlayersActionParamsProvider, RobotStateItem } from '../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
@@ -86,9 +86,9 @@ export class RobotDataFactoryService implements OnDestroy {
           const rawTab = data as RawRobotData[]; // homogène (un fichier par type)
 
           robotDataService.setRobotSignalsList(rawTab); // la base valide et trie
-          robotDataService.setRobotAspiratorBases(rawTab);
+          robotDataService.setRobotsBases(rawTab);
 
-          robotDataService.createPlayersActionParams();
+          this.asPlayersActionParamsProvider(robotDataService)?.createPlayersActionParams();
         })
       )
     );
@@ -136,14 +136,19 @@ export class RobotDataFactoryService implements OnDestroy {
   private setRobotsAnimationProgSignals(): void {
     console.log("RobotDataFactoryService - buildRobotsAnimProgSignalsList()");
 
-    this.robotDataServicesTab.forEach(robotDataService => {
+    // Instanciation du signal de progression de l'animation individualisé des bots:
+    this.animationBotsProgSignal = this.robotAspiratorDataService._animationBotsProgSignal;
 
-      // Instanciation du signal de progression de l'animation individualisé des bots:
-      this.animationBotsProgSignal = this.robotAspiratorDataService._animationBotsProgSignal;
+    // Instanciation des signaux de progression de l'animation individualisés pour chaque robot joueur:
+    this.animationPlayerProgSignals = this.robotAspiromanDataService._animationPlayerProgSignals;
+    this.animationPlayerDeathProgSignals = this.robotAspiromanDataService._animationPlayerDeathProgSignals;
+  }
 
-      // Instanciation des signaux de progression de l'animation individualisés pour chaque robot joueur:
-      this.animationPlayerProgSignals = this.robotAspiromanDataService._animationPlayerProgSignals;
-      this.animationPlayerDeathProgSignals = this.robotAspiromanDataService._animationPlayerDeathProgSignals;
-    });
+  private asPlayersActionParamsProvider(
+    svc: RobotDataService<RobotStateItem>
+  ): PlayersActionParamsProvider | null {
+    return 'createPlayersActionParams' in svc
+      ? (svc as RobotDataService<RobotStateItem> & PlayersActionParamsProvider)
+      : null;
   }
 }

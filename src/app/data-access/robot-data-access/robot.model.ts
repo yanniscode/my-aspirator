@@ -45,6 +45,13 @@ export function isRobotAspirator(robot: RobotStateItem): robot is RobotAspirator
     return robot.robotType === 'aspirator';
 }
 
+// Capability interface (logique de capacité) :
+// si la méthode n'existe que sur certains spécialistes
 export interface PlayerMoveSignalsProvider {
     playerMoveDirectionSignals: Map<string, WritableSignal<string>>;
+}
+
+// Capability interface (logique de capacité) :
+export interface PlayersActionParamsProvider {
+    createPlayersActionParams(): void;
 }

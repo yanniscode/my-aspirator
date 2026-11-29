@@ -37,18 +37,11 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     return this.httpClient.get(this.mockRobotDatasPath);
   }
 
-
-  /**
-   * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
-   * Bean nécessaire à la Factory appelante
-   */
-  public override createPlayersActionParams(): void { }
-
   /**
    * Déplace manuellement un robot à une position pour le nettoyage
    */
   public override moveRobot(robotId: string, nextPosition: GridPosition): void {
-    console.log("RobotActionAspiratorService - moveRobot()");
+    console.log("RobotAspiratorDataService - moveRobot()");
 
     const robot: RobotAspirator | undefined = this.robotStore.aspiratorById(robotId);
     if (!robot) return;
@@ -79,8 +72,8 @@ export abstract class RobotAspiratorDataService extends RobotDataService<RobotAs
     console.log(`### ${robotId}: tableau[${nextPosition.col},${nextPosition.row}]- batterie(${robot.batterie})`);
   }
 
-  public moveRobotReturningToBase(robotId: string, position: GridPosition, nextPosition: GridPosition): void {
-    console.log("RobotActionAspiratorService - moveRobotReturningToBase()");
+  public moveBotReturningToBase(robotId: string, position: GridPosition, nextPosition: GridPosition): void {
+    console.log("RobotAspiratorDataService - moveBotReturningToBase()");
 
     const robot: RobotAspirator | undefined = this.robotStore.aspiratorById(robotId);
     if (!robot) return;

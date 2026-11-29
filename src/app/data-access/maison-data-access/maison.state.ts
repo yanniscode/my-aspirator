@@ -3,6 +3,7 @@ import { Action, State, StateContext } from '@ngxs/store';
 import { CellElement, CellsStateModel, newCell } from './maison.model';
 import { AddCell, InitMaison, UpdateCellByItsPosition, UpdateCellType, UpdateCellVisited } from './maison.actions';
 import { GridPosition } from '../../classes/models/grid-position';
+import { ConstantesUtils } from '../../utils/constantes-utils';
 
 @State<CellsStateModel>({
     name: 'cells', // Nom du slice dans le store
@@ -101,8 +102,4 @@ export class CellState {
 // Une fonction PURE — la seule source de la règle d'identité
 export function toCellId(pos: GridPosition, cols: number): number {
     return pos.row * cols + pos.col;      // (3,1) sur 10 colonnes → id 13, toujours
-}
-
-export class ConstantesUtils {
-    public static COLS: 10;
 }

@@ -63,7 +63,7 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
    */
   public abstract getJsonData(): Observable<any>;
 
-  public setRobotAspiratorBases(tTab: RobotStateItem[]): void {
+  public setRobotsBases(tTab: RobotStateItem[]): void {
     tTab.forEach((tModel: RobotStateItem) => {
       // Ajout de la base du robot dans la Maison
       const tBasePosition: GridPosition = { ...tModel.basePosition };
@@ -78,12 +78,6 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
     console.log("RobotDataService - clearAllRobotsList()");
     this.robotStore.removeRobots();
   }
-
-  /**
-   * Création des paramètres d'animation (appelé après l'instanciation des robots dans GameComponent)
-   */
-  // TODO : concrète dans player ?
-  public abstract createPlayersActionParams(): void;
 
   // MÉTHODES D'ACTION SUR LE ROBOT:
   /**

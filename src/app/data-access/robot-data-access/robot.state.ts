@@ -175,7 +175,7 @@ export class RobotState {
             );
             if (ghostPlayer) {
                 // on passe ici l'id du player à ressusciter (ghostplayer)
-                this.resurrectionPlayer(ctx, state.robots, ghostPlayer.robotId);
+                this.resurrectPlayer(ctx, state.robots, ghostPlayer.robotId);
             }
             return;
         }
@@ -186,7 +186,7 @@ export class RobotState {
         // Cas 3 : c'est un ASPIRATEUR qui marche sur un éliminé → rien par défaut
     }
 
-    private resurrectionPlayer(ctx: StateContext<RobotsStateModel>, robots: RobotStateItem[], robotId: string): void {
+    private resurrectPlayer(ctx: StateContext<RobotsStateModel>, robots: RobotStateItem[], robotId: string): void {
         ctx.patchState({
             robots: robots.map(robot =>
                 isAspiroman(robot) && robot.robotId === robotId

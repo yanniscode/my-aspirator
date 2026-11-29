@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, ViewChild, ElementRef, AfterViewInit, HostListener, OnDestroy, WritableSignal, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, ViewChild, ElementRef, AfterViewInit, HostListener, OnDestroy, WritableSignal } from '@angular/core';
 import { LoggerService } from '../../services/main-services/logger-service/logger.service';
 import { FormsModule } from '@angular/forms';
 import { AnimationFactoryService } from '../../services/main-services/graphics-services/animation-factory-service/animation-factory.service';
@@ -26,10 +26,10 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   public robotDataFactoryService = inject(RobotDataFactoryService);
   private animationFactoryService = inject(AnimationFactoryService);
 
+  private loggerService = inject(LoggerService);
+
   public readonly cellStore = inject(CellStore);
   public readonly robotStore = inject(RobotStore);
-
-  private loggerService = inject(LoggerService);
 
   protected ctx!: CanvasRenderingContext2D;
 
@@ -123,12 +123,12 @@ export class GameComponent implements AfterViewInit, OnDestroy {
     // requestAnimationFrame garantit que drawInitialFrame() s'exécute au début du prochain cycle de peinture, quand Firefox est prêt.
     // (l'appel doit être doublé > voire triplé !)
     // requestAnimationFrame(() => {
-    //   requestAnimationFrame(() => {
-    // requestAnimationFrame(() => {
-    // TODO: supprimer requestAnimationFrame() ?? > en test
-    this.animationFactoryService.renderAnimation(this.ctx);
-    // });
-    //   });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        // TODO: supprimer requestAnimationFrame() ?? > en test
+        this.animationFactoryService.renderAnimation(this.ctx);
+      });
+    });
     // });
   }
 

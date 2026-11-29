@@ -6,7 +6,6 @@ import { RenderFactoryService } from '../render-factory-service/render-factory.s
 import { ActionFactoryService } from '../action-factory-service/action-factory.service';
 import { AssetFactoryService } from '../asset-factory-service/asset-factory.service';
 import { RobotDataFactoryService } from '../../../robot-services/robot-data-factory-service/robot-data-factory.service';
-import { RobotDataService } from '../../../robot-services/robot-data-services/robot-data.service';
 import { RobotStore } from '../../../../data-stores/robot.signal-store';
 import { isAspiroman, RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
 import { RobotActionAspiratorService } from '../../../robot-services/robot-action-services/robot-action-aspirator-service/robot-action-aspirator.service';
@@ -30,7 +29,7 @@ export class AnimationFactoryService {
 
   private renderFactoryService = inject(RenderFactoryService);
 
-  private renderAllAnimationServicesTab: RenderAnimationService[] = this.renderFactoryService.getAllRenderAnimationServicesTab();
+  private renderAllAnimationServicesTab: RenderAnimationService[] = this.renderFactoryService.getRenderAllAnimationServicesTab();
 
   private robotStore = inject(RobotStore);
 

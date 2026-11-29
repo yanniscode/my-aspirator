@@ -96,7 +96,7 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
           console.log(`### Nouvelle position de nettoyage trouvée pour le Robot ${aspirator.robotId} : row = ${nextPosition.row}, col = ${nextPosition.col} - Batterie: ${aspirator.batterie}%`);
 
           // Réservation de la position suivante trouvée (pour éviter la concurrence d'autres bots)
-          let nextCellNettoyage: CellElement | undefined = this.getCellAt(nextPosition);
+          let nextCellNettoyage: CellElement | undefined = this.cellStore.cellAtPosition(nextPosition);
           if (!nextCellNettoyage) return;
           // TODO: revoir si nécessaire ici:
           this.algoNettoyageService.reserveCell(nextCellNettoyage, aspirator.robotId);
@@ -157,7 +157,7 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
     }
 
     // On recherche la cellule correspondant à partir de la position suivante trouvée
-    let nextCellNettoyage: CellElement | undefined = this.getCellAt(nextPositionNettoyage);
+    let nextCellNettoyage: CellElement | undefined = this.cellStore.cellAtPosition(nextPositionNettoyage);
     if (!nextCellNettoyage) {
       return robot.position;
     }
@@ -191,7 +191,7 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
     }
 
     // MAJ du robot: retour à la base
-    this.robotAspiratorDataService.moveRobotReturningToBase(robot.robotId, robot.position, nextPosition);
+    this.robotAspiratorDataService.moveBotReturningToBase(robot.robotId, robot.position, nextPosition);
 
     console.log(`### Nouvelle position de retour à la base trouvée pour le Robot ${robot.robotId} : row = ${nextPosition.col}, col = ${nextPosition.row} - Batterie: ${robot.batterie}%`);
   }
@@ -241,19 +241,5 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
   // TODO: revoir CSS de la maison si on affiche ces logs dans l'ihm
   private log(message: string) {
     this.loggerService.add(`RobotActionAspiratorService: ${message} `);
-  }
-
-  /**
-   * Recherche d'un objet de type Cellule à partir de sa position
-   *
-   * @param position
-   * @returns
-   */
-  private getCellAt(position: GridPosition): CellElement | undefined {
-    //  Lecture ponctuelle de l'état courant des cellules du store
-    return this.cellStore.cells()?.find(cell =>
-      cell.position.col === position.col &&
-      cell.position.row === position.row
-    );
   }
 }

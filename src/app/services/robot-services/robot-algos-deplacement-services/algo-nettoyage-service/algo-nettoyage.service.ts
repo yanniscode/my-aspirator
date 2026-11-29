@@ -30,7 +30,7 @@ export class AlgoNettoyageService extends AlgoCheminOptimalService {
     return owner !== undefined && owner !== robotId;   // ✅ sa propre réservation est transparente
   }
 
-  private toKey(position: GridPosition) {
+  private gridPositionToKey(position: GridPosition) {
     return `${position.col},${position.row}`;
   }
 
@@ -46,10 +46,10 @@ export class AlgoNettoyageService extends AlgoCheminOptimalService {
     const queue: { cell: CellElement; distance: number }[] = [];
     const explored = new Set<string>();   // ✅ renommé : "visited" entrait en collision avec cell.visited !
 
-    explored.add(this.toKey(position));
+    explored.add(this.gridPositionToKey(position));
 
     this.obtenirCellulesAdjacentes(maison, position).forEach(cell => {
-      explored.add(this.toKey(cell.position));
+      explored.add(this.gridPositionToKey(cell.position));
       queue.push({ cell, distance: 1 });    // ✅ pas de filtre ici — tout passe, le check se fait au défilage
     });
 
@@ -66,7 +66,7 @@ export class AlgoNettoyageService extends AlgoCheminOptimalService {
       if (distance > 20) continue;
 
       this.obtenirCellulesAdjacentes(maison, cell.position).forEach(adjacent => {
-        const key = this.toKey(adjacent.position);
+        const key = this.gridPositionToKey(adjacent.position);
         if (!explored.has(key)) {
           explored.add(key);
           queue.push({ cell: adjacent, distance: distance + 1 });
