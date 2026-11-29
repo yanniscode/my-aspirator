@@ -55,3 +55,6 @@ export interface PlayerMoveSignalsProvider {
 export interface PlayersActionParamsProvider {
     createPlayersActionParams(): void;
 }
+
+// Capability interface: version "composite"
+export interface PlayerRobotProvider extends PlayerMoveSignalsProvider, PlayersActionParamsProvider { }
