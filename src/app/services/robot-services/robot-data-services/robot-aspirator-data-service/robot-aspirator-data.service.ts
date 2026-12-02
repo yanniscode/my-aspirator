@@ -10,7 +10,7 @@ import { gridToPixel } from '../../../../utils/graphic-utils';
 @Injectable({
   providedIn: 'root',
 })
-export abstract class RobotAspiratorDataService extends RobotDataService<RobotAspirator> {
+export class RobotAspiratorDataService extends RobotDataService<RobotAspirator> {
 
   private loggerService = inject(LoggerService);
 

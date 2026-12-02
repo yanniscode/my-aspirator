@@ -87,21 +87,6 @@ export abstract class AssetService<T extends AbstractModel = AbstractModel> {
   }
 
   /**
-   *
-   * @param type
-   */
-  public abstract getImageForCell(type: string, visited: boolean): HTMLImageElement | undefined;
-
-  // TODO: supprimer ??
-  // /**
-  //  *
-  //  * @returns
-  //  */
-  // public isLoaded(): boolean {
-  //   return this.images.size === this.ASSETS.length;
-  // }
-
-  /**
    * Promise = adaptée au chargement d'assets. Le chargement d'images est un événement "one-shot"
    *
    * @param asset

@@ -3,7 +3,6 @@ import { AssetMaisonService } from '../asset-maison-service/asset-maison.service
 import { RenderAnimationService } from '../../../main-services/graphics-services/render-animation-service/render-animation.service';
 import { CellStore } from '../../../../data-stores/maison.signal-store';
 import { CellsStateModel } from '../../../../data-access/maison-data-access/maison.model';
-import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root',
@@ -72,20 +71,4 @@ export abstract class MaisonRenderAnimationService extends RenderAnimationServic
     });
     return this.ctx;
   }
-
-  /**
-   * @override
-   *
-   * @param robot
-   */
-  protected abstract override getRobotCtxFrame(robot: RobotAspirator): HTMLImageElement;
-
-  /**
-   * @override
-   *
-   * @param robot
-   * @param x
-   * @param y
-   */
-  protected abstract override drawRobotLabels(robot: RobotAspirator, x: number, y: number): void;
 }

@@ -5,12 +5,12 @@ import { AlgoNettoyageService } from '../../robot-algos-deplacement-services/alg
 import { RobotAspiratorDataService } from '../../robot-data-services/robot-aspirator-data-service/robot-aspirator-data.service';
 import { CellStore } from '../../../../data-stores/maison.signal-store';
 import { CellElement } from '../../../../data-access/maison-data-access/maison.model';
-import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
+import { BotsActionParamsProvider, RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class RobotActionAspiratorService extends RobotActionService<RobotAspirator> {
+export class RobotActionAspiratorService extends RobotActionService<RobotAspirator> implements BotsActionParamsProvider {
 
   private algoNettoyageService = inject(AlgoNettoyageService);
   private robotAspiratorDataService = inject(RobotAspiratorDataService);
@@ -28,8 +28,8 @@ export class RobotActionAspiratorService extends RobotActionService<RobotAspirat
   /**
    * Calcule de nouvelles directions selon le temps donné et activation des actions spécifiques au robot aspirateur (retour à la base si le niveau de batterie est dépassé)
    */
-  public override calculateNewDirectionsForAllRobots(): void {
-    console.log("RobotActionAspiratorService - calculateNewDirectionsForAllRobots()");
+  public calculateNewDirectionsForAllBots(): void {
+    console.log("RobotActionAspiratorService - calculateNewDirectionsForAllBots()");
 
     const aspirators: RobotAspirator[] = this.robotAspiratorsSignal();
     if (!aspirators || (aspirators && aspirators?.length <= 0)) return;

@@ -7,9 +7,10 @@ import { ActionFactoryService } from '../action-factory-service/action-factory.s
 import { AssetFactoryService } from '../asset-factory-service/asset-factory.service';
 import { RobotDataFactoryService } from '../../../robot-services/robot-data-factory-service/robot-data-factory.service';
 import { RobotStore } from '../../../../data-stores/robot.signal-store';
-import { isAspiroman, RobotAspirator } from '../../../../data-access/robot-data-access/robot.model';
-import { RobotActionAspiratorService } from '../../../robot-services/robot-action-services/robot-action-aspirator-service/robot-action-aspirator.service';
+import { BotsActionParamsProvider, isAspiroman, RobotAspirator, RobotStateItem } from '../../../../data-access/robot-data-access/robot.model';
 import { MaisonDataNettoyageService } from '../../../maison-services/maison-data-services/maison-data-nettoyage-service/maison-data-nettoyage.service';
+import { RobotActionService } from '../../../robot-services/robot-action-services/robot-action.service';
+import { RobotActionAspiratorService } from '../../../robot-services/robot-action-services/robot-action-aspirator-service/robot-action-aspirator.service';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,8 @@ export class AnimationFactoryService {
   private maisonDataNettoyageService = inject(MaisonDataNettoyageService);
 
   private renderFactoryService = inject(RenderFactoryService);
+
+  private RobotActionServiceTab: RobotActionService[] = [this.robotActionAspiratorService];
 
   private renderAllAnimationServicesTab: RenderAnimationService[] = this.renderFactoryService.getRenderAllAnimationServicesTab();
 
@@ -435,7 +438,12 @@ export class AnimationFactoryService {
   // ────────────────────────────────────────────────────────────────────────────
 
   private calculateAndUpdateBots(): void {
-    this.robotActionAspiratorService.calculateNewDirectionsForAllRobots();
+    this.RobotActionServiceTab.forEach(robotActionService => {
+      if ('calculateNewDirectionsForAllBots' in robotActionService) {
+        (robotActionService as RobotActionService<RobotStateItem> & BotsActionParamsProvider)
+          .calculateNewDirectionsForAllBots();
+      }
+    });
 
     const aspirators: RobotAspirator[] = this.robotStore.aspirators();
     if (!aspirators || (aspirators && aspirators?.length <= 0)) return;

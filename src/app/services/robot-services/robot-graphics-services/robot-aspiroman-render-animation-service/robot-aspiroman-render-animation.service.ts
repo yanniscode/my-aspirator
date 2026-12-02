@@ -160,7 +160,12 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
 
     // Label nom
     this.ctx.font = 'bold 8px Arial';
-    this.ctx.fillStyle = cfg.labelColor;
+    if (!robot.isEliminated) {
+      this.ctx.fillStyle = cfg.labelColor;
+    } else {
+      // si le robot est éliminé
+      this.ctx.fillStyle = "#0d0c08";
+    }
     this.ctx.textAlign = 'center';
     this.ctx.fillText(
       robot.robotId ?? '-1',
@@ -168,17 +173,24 @@ export class RobotAspiromanRenderAnimationService extends RenderAnimationService
       labelBaseY
     );
 
-    // utilisation du type de RobotModel, pour checker si c'est aspirateur ou autre type
-    const robotAspirator: Aspiroman = robot as Aspiroman;
-    if (!robotAspirator) return;
-
     // Label batterie (spécifique aux robots avec batteries - ex: aspirateur...)
     this.ctx.font = '8px Arial';
-    this.ctx.fillStyle = this.assetRobotService.getRobotBatterieColor(robotAspirator.batterie);
-    this.ctx.fillText(
-      `${robotAspirator.batterie ?? -1}%`,
-      x + cfg.spriteWidth / 2,
-      labelBaseY + batterieOffsetY
-    );
+
+    if (!robot.isEliminated) {
+      this.ctx.fillStyle = this.assetRobotService.getRobotBatterieColor(robot.batterie);
+      this.ctx.fillText(
+        `${robot.batterie ?? -1}%`,
+        x + cfg.spriteWidth / 2,
+        labelBaseY + batterieOffsetY
+      );
+    } else {
+      // si le robot est éliminé:
+      this.ctx.fillStyle = "#0d0c08";
+      this.ctx.fillText(
+        `snooze`,
+        x + cfg.spriteWidth / 2,
+        labelBaseY + batterieOffsetY
+      );
+    }
   }
 }

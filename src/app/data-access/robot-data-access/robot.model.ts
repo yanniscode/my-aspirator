@@ -58,3 +58,12 @@ export interface PlayersActionParamsProvider {
 
 // Capability interface: version "composite"
 export interface PlayerRobotProvider extends PlayerMoveSignalsProvider, PlayersActionParamsProvider { }
+
+// Capability interface (logique de capacité) :
+export interface BotsActionParamsProvider {
+    calculateNewDirectionsForAllBots(): void;
+}
+
+export interface RobotDrawLabels {
+    drawRobotLabels(): void;
+}

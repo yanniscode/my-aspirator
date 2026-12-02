@@ -24,7 +24,7 @@ export class AssetMaisonService extends AssetService<CellsStateModel> {
    * @param type
    * @returns
    */
-  public override getImageForCell(type: string, visited: boolean): HTMLImageElement | undefined {
+  public getImageForCell(type: string, visited: boolean): HTMLImageElement | undefined {
     // console.log("AssetMaisonService - getImageForCell()");
 
     // la condition "visited" vient du store 

@@ -5,7 +5,7 @@ import { RobotAspirator } from '../../../../data-access/robot-data-access/robot.
 @Injectable({
   providedIn: 'root',
 })
-export abstract class AssetRobotService extends AssetService<RobotAspirator> {
+export class AssetRobotService extends AssetService<RobotAspirator> {
 
   private static ROBOT_IMAGES_PATH = '/assets/megaman';
 

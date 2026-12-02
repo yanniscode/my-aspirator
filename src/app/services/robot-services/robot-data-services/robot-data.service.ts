@@ -39,6 +39,11 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
   constructor() { }
 
   /**
+   * Renvoie les données mockées (fake database)
+   */
+  public abstract getJsonData(): Observable<any>;
+
+  /**
    * Méthode générale pour instancier la liste de signaux de robots avec leurs données selon le type spécifié dans la classe qui en hérite
    *
    * @param robotAspiratorModelTab
@@ -57,11 +62,6 @@ export abstract class RobotDataService<T extends RobotStateItem = RobotStateItem
     this.robotStore.addRobots(gameModels);
     this.robotRenderConfigService.setConfigs(rawTab);
   }
-
-  /**
-   * Renvoie les données mockées (fake database)
-   */
-  public abstract getJsonData(): Observable<any>;
 
   public setRobotsBases(tTab: RobotStateItem[]): void {
     tTab.forEach((tModel: RobotStateItem) => {

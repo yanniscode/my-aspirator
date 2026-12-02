@@ -5,7 +5,7 @@ import { Aspiroman } from '../../../../data-access/robot-data-access/robot.model
 @Injectable({
   providedIn: 'root'
 })
-export abstract class RobotActionAspiromanService extends RobotActionService<Aspiroman> {
+export class RobotActionAspiromanService extends RobotActionService<Aspiroman> {
 
   constructor() {
     console.log("RobotActionAspiromanService - constructor()");
